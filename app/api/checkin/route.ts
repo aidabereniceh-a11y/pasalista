@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   // Verifica que el grupo sea del maestro que hace la peticion
   const { data: grupo, error: errorGrupo } = await supabaseAdmin
     .from("grupos")
-    .select("maestro_id")
+    .select("maestro_id, tipo")
     .eq("id", grupoId)
     .single();
 
@@ -86,8 +86,10 @@ export async function POST(request: Request) {
     return Response.json({ error: "Error al registrar, intenta de nuevo" }, { status: 500 });
   }
 
-  // --- Descuento automático de paquete al registrar "Presente" ---
-  if (accion === "Presente") {
+  // --- Descuento automático de paquete al registrar "Presente" (solo academias) ---
+  let clasesRestantes: number | null = null;
+
+  if (accion === "Presente" && grupo.tipo === "academia") {
     const { data: ap } = await supabaseAdmin
       .from("alumno_paquetes")
       .select("id, clases_restantes")
@@ -101,12 +103,8 @@ export async function POST(request: Request) {
         .update({ clases_restantes: ap.clases_restantes - 1 })
         .eq("id", ap.id);
     }
-  }
-  // --- Fin descuento automático ---
 
-  // Leer clases restantes para incluirlas en la respuesta
-  let clasesRestantes: number | null = null;
-  if (accion === "Presente") {
+    // Leer clases restantes actualizadas para incluirlas en la respuesta
     const { data: apActual } = await supabaseAdmin
       .from("alumno_paquetes")
       .select("clases_restantes")
@@ -115,6 +113,7 @@ export async function POST(request: Request) {
       .maybeSingle();
     if (apActual) clasesRestantes = apActual.clases_restantes;
   }
+  // --- Fin descuento automático ---
 
   return Response.json({ ok: true, clases_restantes: clasesRestantes });
 }
