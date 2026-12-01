@@ -526,15 +526,35 @@ export default function Home() {
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               {[
-                { emoji: "💃", titulo: "Danza y zumba", desc: "Ballet, contemporáneo, urbano, zumba — lleva el control de cada grupo y sus paquetes de clases." },
-                { emoji: "🎵", titulo: "Clases de música", desc: "Guitarra, piano, canto — registra la asistencia y controla cuántas clases le quedan a cada alumno." },
-                { emoji: "🌍", titulo: "Academia de idiomas", desc: "Inglés, francés, italiano o cualquier idioma. Ideal para grupos pequeños o clases particulares." },
-                { emoji: "🧘", titulo: "Yoga, pilates y más", desc: "Fútbol, natación, yoga, artes marciales — funciona para cualquier actividad física o disciplina." },
+                {
+                  img: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=400&h=240&fit=crop",
+                  alt: "Clase de danza y zumba",
+                  titulo: "Danza y zumba",
+                  desc: "Ballet, contemporáneo, urbano, zumba — lleva el control de cada grupo y sus paquetes de clases.",
+                },
+                {
+                  img: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=400&h=240&fit=crop",
+                  alt: "Clases de música y guitarra",
+                  titulo: "Clases de música",
+                  desc: "Guitarra, piano, canto — registra la asistencia y controla cuántas clases le quedan a cada alumno.",
+                },
+                {
+                  img: "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=400&h=240&fit=crop",
+                  alt: "Academia de idiomas",
+                  titulo: "Academia de idiomas",
+                  desc: "Inglés, francés, italiano o cualquier idioma. Ideal para grupos pequeños o clases particulares.",
+                },
+                {
+                  img: "https://images.unsplash.com/photo-1588286840104-8957b019727f?w=400&h=240&fit=crop",
+                  alt: "Clase de yoga y pilates",
+                  titulo: "Yoga, pilates y más",
+                  desc: "Yoga, pilates, natación, artes marciales — funciona para cualquier actividad física o disciplina.",
+                },
               ].map((item) => (
-                <div key={item.titulo} style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "14px", padding: "18px 20px", display: "flex", alignItems: "flex-start", gap: "14px" }}>
-                  <span style={{ fontSize: "28px", flexShrink: 0 }}>{item.emoji}</span>
-                  <div>
-                    <div style={{ fontWeight: "700", fontSize: "15px", marginBottom: "4px" }}>{item.titulo}</div>
+                <div key={item.titulo} style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "14px", overflow: "hidden" }}>
+                  <img src={item.img} alt={item.alt} style={{ width: "100%", height: "140px", objectFit: "cover", display: "block" }} />
+                  <div style={{ padding: "16px 18px" }}>
+                    <div style={{ fontWeight: "700", fontSize: "15px", marginBottom: "6px", color: "white" }}>{item.titulo}</div>
                     <div style={{ color: "#94a3b8", fontSize: "13px", lineHeight: 1.5 }}>{item.desc}</div>
                   </div>
                 </div>
