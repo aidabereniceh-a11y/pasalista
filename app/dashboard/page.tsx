@@ -737,7 +737,7 @@ export default function Dashboard() {
   // Grupos que se ven iguales
   const claveGrupo = (g: any) =>
     [g.nombre, g.asignatura, g.etiqueta]
-      .map((t) => String(t ?? "").normalize("NFD").replace(/[Ì€-Í¯]/g, "").replace(/\s+/g, " ").trim().toLowerCase())
+      .map((t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase())
       .join("|");
   const conteoClaves = grupos.reduce((acc: Record<string, number>, g: any) => {
     const k = claveGrupo(g);
