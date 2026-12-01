@@ -59,7 +59,7 @@ export default function Dashboard() {
   const [colorFicha, setColorFicha] = useState("");
 
   // --- Paquetes (academia) ---
-  const [grupoPaquetes, setGrupoPaquetes] = useState<any>(null); // grupo cuyo panel está abierto
+  const [grupoPaquetes, setGrupoPaquetes] = useState<any>(null);
   const [paquetesGrupo, setPaquetesGrupo] = useState<any[]>([]);
   const [cargandoPaquetes, setCargandoPaquetes] = useState(false);
   const [nuevoPaqNombre, setNuevoPaqNombre] = useState("");
@@ -80,6 +80,20 @@ export default function Dashboard() {
   const [horarioHora, setHorarioHora] = useState("");
   const [guardandoHorario, setGuardandoHorario] = useState(false);
   const [mensajeHorario, setMensajeHorario] = useState("");
+
+  // --- Configuración de cobro ---
+  const [mostrarConfigCobro, setMostrarConfigCobro] = useState(false);
+  const [editMpLink, setEditMpLink] = useState("");
+  const [editClabe, setEditClabe] = useState("");
+  const [editBanco, setEditBanco] = useState("");
+  const [editTitular, setEditTitular] = useState("");
+  const [guardandoCobro, setGuardandoCobro] = useState(false);
+  const [mensajeCobro, setMensajeCobro] = useState("");
+  const [colorMsgCobro, setColorMsgCobro] = useState("");
+
+  // --- Modal Cobrar (por paquete) ---
+  const [modalCobro, setModalCobro] = useState<{ paquete: any; grupo: any } | null>(null);
+  const [copiado, setCopiado] = useState<string | null>(null);
 
   useEffect(() => {
     const data = localStorage.getItem("maestro");
@@ -631,6 +645,95 @@ export default function Dashboard() {
     );
   };
 
+  // --- Configuración de cobro ---
+  const abrirConfigCobro = () => {
+    setEditMpLink(maestro.mp_link || "");
+    setEditClabe(maestro.clabe || "");
+    setEditBanco(maestro.banco || "");
+    setEditTitular(maestro.titular || "");
+    setMensajeCobro("");
+    setMostrarConfigCobro(true);
+  };
+
+  const guardarConfigCobro = async () => {
+    if (guardandoCobro) return;
+    setGuardandoCobro(true);
+    setMensajeCobro("");
+
+    const res = await fetch("/api/maestros/cobro", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        maestroId: maestro.id,
+        mp_link: editMpLink.trim(),
+        clabe: editClabe.trim(),
+        banco: editBanco.trim(),
+        titular: editTitular.trim(),
+      }),
+    });
+    const data = await res.json();
+    setGuardandoCobro(false);
+
+    if (!res.ok) {
+      setColorMsgCobro("#ef4444");
+      setMensajeCobro(data.error || "No se pudo guardar");
+      return;
+    }
+
+    // Actualizar localStorage y estado
+    const m = {
+      ...maestro,
+      mp_link: editMpLink.trim(),
+      clabe: editClabe.trim(),
+      banco: editBanco.trim(),
+      titular: editTitular.trim(),
+    };
+    setMaestro(m);
+    localStorage.setItem("maestro", JSON.stringify(m));
+    setColorMsgCobro("#22c55e");
+    setMensajeCobro("✅ Guardado correctamente");
+  };
+
+  // --- Modal Cobrar ---
+  const abrirModalCobro = (paquete: any, grupo: any) => {
+    setModalCobro({ paquete, grupo });
+    setCopiado(null);
+  };
+
+  const copiar = async (texto: string, clave: string) => {
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopiado(clave);
+      setTimeout(() => setCopiado(null), 2000);
+    } catch {
+      // fallback
+    }
+  };
+
+  const compartirWhatsApp = (paquete: any) => {
+    const precio = paquete.precio ? `$${Number(paquete.precio).toLocaleString("es-MX")} MXN` : "";
+    const partes: string[] = [];
+    partes.push(`💳 *Pago de paquete: ${paquete.nombre}*`);
+    if (precio) partes.push(`Monto: *${precio}*`);
+    partes.push("");
+
+    if (maestro.mp_link) {
+      partes.push(`🟡 *Mercado Pago*`);
+      partes.push(maestro.mp_link);
+      partes.push("");
+    }
+
+    if (maestro.clabe) {
+      partes.push(`🏦 *Transferencia bancaria*`);
+      if (maestro.banco) partes.push(`Banco: ${maestro.banco}`);
+      if (maestro.titular) partes.push(`Titular: ${maestro.titular}`);
+      partes.push(`CLABE: ${maestro.clabe}`);
+    }
+
+    const texto = partes.join("\n");
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
+  };
+
   // Grupos que se ven iguales
   const claveGrupo = (g: any) =>
     [g.nombre, g.asignatura, g.etiqueta]
@@ -659,6 +762,9 @@ export default function Dashboard() {
     if (dias && hora) return `${dias} · ${hora}`;
     return dias || hora;
   };
+
+  // ¿Tiene al menos un método de cobro configurado?
+  const tieneConfigCobro = !!(maestro.mp_link || maestro.clabe);
 
   return (
     <main style={{ minHeight: "100vh", background: "linear-gradient(135deg, #0a0f1e 0%, #1e1b4b 100%)", fontFamily: "Arial, sans-serif", padding: "24px", color: "white" }}>
@@ -736,6 +842,30 @@ export default function Dashboard() {
             </p>
           </div>
         </div>
+
+        {/* Aviso de cobro para academias */}
+        {grupos.some((g) => g.tipo === "academia") && (
+          <div style={{ background: "linear-gradient(135deg, rgba(16,185,129,0.1), rgba(245,158,11,0.1))", border: "1px solid rgba(16,185,129,0.3)", borderRadius: "12px", padding: "14px 16px", marginBottom: "20px", display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+            <div style={{ fontSize: "24px", lineHeight: 1 }}>💳</div>
+            <div style={{ flex: 1 }}>
+              <p style={{ margin: 0, fontSize: "14px", fontWeight: 700, color: "#e2e8f0" }}>
+                {tieneConfigCobro ? "Cobro configurado" : "Configura cómo cobrar a tus alumnos"}
+              </p>
+              <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#94a3b8" }}>
+                {tieneConfigCobro
+                  ? `${maestro.mp_link ? "Mercado Pago ✓" : ""}${maestro.mp_link && maestro.clabe ? " · " : ""}${maestro.clabe ? "Transferencia ✓" : ""} — Usa el botón 💳 Cobrar en cada paquete`
+                  : "Agrega tu link de Mercado Pago o CLABE para generar mensajes de cobro fácilmente"}
+              </p>
+            </div>
+            <button
+              onClick={abrirConfigCobro}
+              style={{ background: tieneConfigCobro ? "rgba(16,185,129,0.2)" : "linear-gradient(135deg, #10b981, #059669)", color: tieneConfigCobro ? "#34d399" : "white", border: tieneConfigCobro ? "1px solid rgba(16,185,129,0.4)" : "none", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "700", cursor: "pointer", whiteSpace: "nowrap" }}
+            >
+              {tieneConfigCobro ? "✏️ Editar datos" : "⚙️ Configurar cobro"}
+            </button>
+          </div>
+        )}
+
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
           <h2 style={{ fontSize: "18px", fontWeight: "600", margin: 0 }}>Mis grupos</h2>
           <button onClick={() => setMostrarFormGrupo(!mostrarFormGrupo)} style={{ background: "linear-gradient(135deg, #667eea, #764ba2)", color: "white", border: "none", padding: "10px 20px", borderRadius: "10px", fontSize: "14px", fontWeight: "600", cursor: "pointer" }}>
@@ -1272,12 +1402,21 @@ export default function Dashboard() {
                         <span style={{ marginLeft: "8px", fontSize: "12px", color: "#34d399" }}>${Number(p.precio).toLocaleString("es-MX")}</span>
                       )}
                     </div>
-                    <button
-                      onClick={() => eliminarPaquete(p.id)}
-                      style={{ background: "rgba(239,68,68,0.15)", color: "#f87171", border: "1px solid rgba(239,68,68,0.25)", padding: "4px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: "600", cursor: "pointer" }}
-                    >
-                      Eliminar
-                    </button>
+                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                      {/* Botón Cobrar */}
+                      <button
+                        onClick={() => abrirModalCobro(p, grupoPaquetes)}
+                        style={{ background: "rgba(245,158,11,0.15)", color: "#fbbf24", border: "1px solid rgba(245,158,11,0.3)", padding: "4px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: "600", cursor: "pointer" }}
+                      >
+                        💳 Cobrar
+                      </button>
+                      <button
+                        onClick={() => eliminarPaquete(p.id)}
+                        style={{ background: "rgba(239,68,68,0.15)", color: "#f87171", border: "1px solid rgba(239,68,68,0.25)", padding: "4px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: "600", cursor: "pointer" }}
+                      >
+                        Eliminar
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
@@ -1394,6 +1533,183 @@ export default function Dashboard() {
                 {guardandoHorario ? "Guardando..." : "Guardar horario"}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===== Modal Configuración de Cobro ===== */}
+      {mostrarConfigCobro && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000 }}>
+          <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "460px", width: "100%" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>💳 Configurar cobro</h3>
+              <button onClick={() => setMostrarConfigCobro(false)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>×</button>
+            </div>
+            <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: "13px" }}>
+              Agrega tus datos de cobro para generar mensajes listos para enviar a tus alumnos.
+            </p>
+
+            {/* Mercado Pago */}
+            <div style={{ marginBottom: "6px" }}>
+              <label style={{ fontSize: "12px", color: "#fbbf24", display: "block", marginBottom: "5px", fontWeight: "700" }}>🟡 Link personalizado de Mercado Pago</label>
+              <input
+                value={editMpLink}
+                onChange={(e) => setEditMpLink(e.target.value)}
+                placeholder="https://mpago.la/abc123  o  https://link.mercadopago.com.mx/tunombre"
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(245,158,11,0.3)", color: "white", fontSize: "13px", boxSizing: "border-box" }}
+              />
+              <p style={{ margin: "4px 0 14px", fontSize: "11px", color: "#64748b" }}>
+                En la app de Mercado Pago: Cobrar → Mi link de cobro. Es el link que compartes tú, sin monto fijo.
+              </p>
+            </div>
+
+            {/* Separador */}
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
+              <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.1)" }} />
+              <span style={{ fontSize: "11px", color: "#64748b" }}>y/o</span>
+              <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.1)" }} />
+            </div>
+
+            {/* Transferencia */}
+            <label style={{ fontSize: "12px", color: "#7dd3fc", display: "block", marginBottom: "10px", fontWeight: "700" }}>🏦 Datos para transferencia bancaria</label>
+            <div style={{ marginBottom: "10px" }}>
+              <label style={{ fontSize: "11px", color: "#94a3b8", display: "block", marginBottom: "4px" }}>CLABE (18 dígitos)</label>
+              <input
+                value={editClabe}
+                onChange={(e) => setEditClabe(e.target.value.replace(/\D/g, "").slice(0, 18))}
+                placeholder="000000000000000000"
+                inputMode="numeric"
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(56,189,248,0.3)", color: "white", fontSize: "14px", boxSizing: "border-box", letterSpacing: "0.08em" }}
+              />
+            </div>
+            <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
+              <div style={{ flex: 1 }}>
+                <label style={{ fontSize: "11px", color: "#94a3b8", display: "block", marginBottom: "4px" }}>Banco</label>
+                <input
+                  value={editBanco}
+                  onChange={(e) => setEditBanco(e.target.value)}
+                  placeholder="Ej. BBVA, Banamex, HSBC"
+                  maxLength={40}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(56,189,248,0.3)", color: "white", fontSize: "13px", boxSizing: "border-box" }}
+                />
+              </div>
+              <div style={{ flex: 1 }}>
+                <label style={{ fontSize: "11px", color: "#94a3b8", display: "block", marginBottom: "4px" }}>Titular de la cuenta</label>
+                <input
+                  value={editTitular}
+                  onChange={(e) => setEditTitular(e.target.value)}
+                  placeholder="Tu nombre completo"
+                  maxLength={80}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(56,189,248,0.3)", color: "white", fontSize: "13px", boxSizing: "border-box" }}
+                />
+              </div>
+            </div>
+
+            {mensajeCobro && (
+              <div style={{ marginBottom: "12px", background: colorMsgCobro, color: "white", padding: "10px 12px", borderRadius: "8px", fontSize: "13px", fontWeight: "600" }}>
+                {mensajeCobro}
+              </div>
+            )}
+
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button onClick={() => setMostrarConfigCobro(false)} style={{ flex: 1, padding: "12px", background: "rgba(255,255,255,0.08)", color: "white", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "10px", fontSize: "14px", fontWeight: "600", cursor: "pointer" }}>
+                Cancelar
+              </button>
+              <button onClick={guardarConfigCobro} disabled={guardandoCobro} style={{ flex: 1, padding: "12px", background: guardandoCobro ? "#475569" : "linear-gradient(135deg, #10b981, #059669)", color: "white", border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: "700", cursor: guardandoCobro ? "not-allowed" : "pointer" }}>
+                {guardandoCobro ? "Guardando..." : "Guardar datos"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===== Modal Cobrar (por paquete) ===== */}
+      {modalCobro && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1200 }}>
+          <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "440px", width: "100%" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>💳 Cobrar paquete</h3>
+              <button onClick={() => setModalCobro(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>×</button>
+            </div>
+            <div style={{ marginBottom: "20px" }}>
+              <p style={{ margin: 0, fontSize: "15px", fontWeight: "700", color: "#e2e8f0" }}>{modalCobro.paquete.nombre}</p>
+              <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#94a3b8" }}>
+                {modalCobro.paquete.num_clases} clases
+                {modalCobro.paquete.precio && (
+                  <span style={{ color: "#34d399", fontWeight: "700", marginLeft: "8px" }}>
+                    ${Number(modalCobro.paquete.precio).toLocaleString("es-MX")} MXN
+                  </span>
+                )}
+              </p>
+            </div>
+
+            {!tieneConfigCobro ? (
+              <div style={{ background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.3)", borderRadius: "12px", padding: "16px", textAlign: "center", marginBottom: "16px" }}>
+                <p style={{ margin: "0 0 10px", fontSize: "14px", color: "#fbbf24" }}>⚙️ Configura primero tus datos de cobro</p>
+                <button
+                  onClick={() => { setModalCobro(null); abrirConfigCobro(); }}
+                  style={{ background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "white", border: "none", padding: "10px 20px", borderRadius: "8px", fontSize: "13px", fontWeight: "700", cursor: "pointer" }}
+                >
+                  ⚙️ Configurar cobro
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Mercado Pago */}
+                {maestro.mp_link && (
+                  <div style={{ background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.25)", borderRadius: "12px", padding: "14px", marginBottom: "12px" }}>
+                    <p style={{ margin: "0 0 8px", fontSize: "12px", fontWeight: "700", color: "#fbbf24" }}>🟡 Mercado Pago</p>
+                    <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                      <code style={{ flex: 1, fontSize: "12px", color: "#e2e8f0", background: "rgba(0,0,0,0.3)", padding: "8px 10px", borderRadius: "6px", wordBreak: "break-all" }}>
+                        {maestro.mp_link}
+                      </code>
+                      <button
+                        onClick={() => copiar(maestro.mp_link, "mp")}
+                        style={{ background: copiado === "mp" ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)", color: copiado === "mp" ? "#4ade80" : "white", border: "none", padding: "8px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}
+                      >
+                        {copiado === "mp" ? "✓ Copiado" : "Copiar"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Transferencia */}
+                {maestro.clabe && (
+                  <div style={{ background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.25)", borderRadius: "12px", padding: "14px", marginBottom: "12px" }}>
+                    <p style={{ margin: "0 0 8px", fontSize: "12px", fontWeight: "700", color: "#7dd3fc" }}>🏦 Transferencia bancaria</p>
+                    {maestro.banco && (
+                      <p style={{ margin: "0 0 4px", fontSize: "12px", color: "#94a3b8" }}>Banco: <span style={{ color: "#e2e8f0", fontWeight: "600" }}>{maestro.banco}</span></p>
+                    )}
+                    {maestro.titular && (
+                      <p style={{ margin: "0 0 4px", fontSize: "12px", color: "#94a3b8" }}>Titular: <span style={{ color: "#e2e8f0", fontWeight: "600" }}>{maestro.titular}</span></p>
+                    )}
+                    <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "6px" }}>
+                      <code style={{ flex: 1, fontSize: "13px", color: "#e2e8f0", background: "rgba(0,0,0,0.3)", padding: "8px 10px", borderRadius: "6px", letterSpacing: "0.1em" }}>
+                        {maestro.clabe}
+                      </code>
+                      <button
+                        onClick={() => copiar(maestro.clabe, "clabe")}
+                        style={{ background: copiado === "clabe" ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)", color: copiado === "clabe" ? "#4ade80" : "white", border: "none", padding: "8px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}
+                      >
+                        {copiado === "clabe" ? "✓ Copiado" : "Copiar"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Botón WhatsApp */}
+                <button
+                  onClick={() => compartirWhatsApp(modalCobro.paquete)}
+                  style={{ width: "100%", padding: "13px", background: "linear-gradient(135deg, #22c55e, #16a34a)", color: "white", border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: "700", cursor: "pointer", marginBottom: "10px" }}
+                >
+                  💬 Compartir por WhatsApp
+                </button>
+              </>
+            )}
+
+            <button onClick={() => setModalCobro(null)} style={{ width: "100%", padding: "10px", background: "none", color: "#94a3b8", border: "none", fontSize: "13px", cursor: "pointer" }}>
+              Cerrar
+            </button>
           </div>
         </div>
       )}
