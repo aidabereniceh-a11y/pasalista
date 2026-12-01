@@ -68,20 +68,20 @@ export default function Dashboard() {
   const [creandoPaquete, setCreandoPaquete] = useState(false);
   const [mensajePaquetes, setMensajePaquetes] = useState("");
   const [colorMsgPaquetes, setColorMsgPaquetes] = useState("");
-  // AsignaciÃ³n de paquete a alumno
+  // Asignación de paquete a alumno
   const [alumnosParaPaquete, setAlumnosParaPaquete] = useState<any[]>([]);
   const [alumnosPaqueteActivo, setAlumnosPaqueteActivo] = useState<Map<number, any>>(new Map());
   const [asignandoAlumnoId, setAsignandoAlumnoId] = useState<number | null>(null);
 
   // --- Horario (academia) ---
   const [grupoHorario, setGrupoHorario] = useState<any>(null);
-  const DIAS = ["Lunes", "Martes", "MiÃ©rcoles", "Jueves", "Viernes", "SÃ¡bado", "Domingo"];
+  const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
   const [horarioDias, setHorarioDias] = useState<string[]>([]);
   const [horarioHora, setHorarioHora] = useState("");
   const [guardandoHorario, setGuardandoHorario] = useState(false);
   const [mensajeHorario, setMensajeHorario] = useState("");
 
-  // --- ConfiguraciÃ³n de cobro ---
+  // --- Configuración de cobro ---
   const [mostrarConfigCobro, setMostrarConfigCobro] = useState(false);
   const [editMpLink, setEditMpLink] = useState("");
   const [editClabe, setEditClabe] = useState("");
@@ -142,12 +142,12 @@ export default function Dashboard() {
     window.history.replaceState(null, "", "/dashboard");
 
     if (estado === "error") {
-      setAvisoGafetes({ fondo: "rgba(239,68,68,0.15)", borde: "rgba(239,68,68,0.4)", texto: "âŒ El pago de los gafetes no se completÃ³. No se hizo ningÃºn cobro. Puedes intentarlo de nuevo." });
+      setAvisoGafetes({ fondo: "rgba(239,68,68,0.15)", borde: "rgba(239,68,68,0.4)", texto: "âŒ El pago de los gafetes no se completó. No se hizo ningún cobro. Puedes intentarlo de nuevo." });
       return;
     }
 
     if (estado === "pendiente") {
-      setAvisoGafetes({ fondo: "rgba(245,158,11,0.15)", borde: "rgba(245,158,11,0.4)", texto: "â³ Tu pago estÃ¡ pendiente (OXXO o transferencia). En cuanto Mercado Pago lo confirme, se activarÃ¡ el botÃ³n \"Descargar gafetes\". Puede tardar hasta 1 dÃ­a hÃ¡bil." });
+      setAvisoGafetes({ fondo: "rgba(245,158,11,0.15)", borde: "rgba(245,158,11,0.4)", texto: "â³ Tu pago está pendiente (OXXO o transferencia). En cuanto Mercado Pago lo confirme, se activará el botón \"Descargar gafetes\". Puede tardar hasta 1 día hábil." });
       return;
     }
 
@@ -160,16 +160,16 @@ export default function Dashboard() {
           const lista = await cargarGrupos(maestro.id);
           const g = lista.find((x: any) => String(x.id) === String(grupoId));
           if (g?.gafetes_pagado) {
-            setAvisoGafetes({ fondo: "rgba(34,197,94,0.15)", borde: "rgba(34,197,94,0.4)", texto: `ðŸŽ‰ Â¡Listo! Los gafetes de ${g.nombre} ya estÃ¡n desbloqueados. Da clic en "ðŸªª Descargar gafetes".` });
+            setAvisoGafetes({ fondo: "rgba(34,197,94,0.15)", borde: "rgba(34,197,94,0.4)", texto: `🎉 ¡Listo! Los gafetes de ${g.nombre} ya están desbloqueados. Da clic en "🪪 Descargar gafetes".` });
             return;
           }
         } catch {
-          // si falla una revisiÃ³n, seguimos intentando
+          // si falla una revisión, seguimos intentando
         }
         if (intentos < 20) {
           setTimeout(revisar, 3000);
         } else {
-          setAvisoGafetes({ fondo: "rgba(245,158,11,0.15)", borde: "rgba(245,158,11,0.4)", texto: "â³ Tu pago se recibiÃ³, pero la confirmaciÃ³n estÃ¡ tardando. Recarga esta pÃ¡gina en unos minutos. Si en 1 hora no se desbloquean tus gafetes, escrÃ­benos por WhatsApp y lo revisamos." });
+          setAvisoGafetes({ fondo: "rgba(245,158,11,0.15)", borde: "rgba(245,158,11,0.4)", texto: "â³ Tu pago se recibió, pero la confirmación está tardando. Recarga esta página en unos minutos. Si en 1 hora no se desbloquean tus gafetes, escríbenos por WhatsApp y lo revisamos." });
         }
       };
       revisar();
@@ -289,11 +289,11 @@ export default function Dashboard() {
 
       const lista = await cargarGrupos(maestro.id);
       if (lista.some((x: any) => String(x.id) === String(grupoBorrado.id))) {
-        throw new Error("El grupo no se pudo eliminar. Intenta de nuevo o escrÃ­benos por WhatsApp.");
+        throw new Error("El grupo no se pudo eliminar. Intenta de nuevo o escríbenos por WhatsApp.");
       }
 
       setGrupoAEliminar(null);
-      setAvisoGafetes({ fondo: "rgba(34,197,94,0.15)", borde: "rgba(34,197,94,0.4)", texto: `ðŸ—‘ï¸ El grupo ${grupoBorrado.nombre} y toda su informaciÃ³n se eliminaron correctamente.` });
+      setAvisoGafetes({ fondo: "rgba(34,197,94,0.15)", borde: "rgba(34,197,94,0.4)", texto: `🗒️ El grupo ${grupoBorrado.nombre} y toda su información se eliminaron correctamente.` });
     } catch (err: any) {
       setErrorEliminar(err?.message || "No se pudo eliminar el grupo. Intenta de nuevo.");
     } finally {
@@ -545,7 +545,7 @@ export default function Dashboard() {
     if (creandoPaquete || !grupoPaquetes) return;
     if (!nuevoPaqNombre.trim() || !nuevoPaqClases.trim()) {
       setColorMsgPaquetes("#ef4444");
-      setMensajePaquetes("Nombre y nÃºmero de clases son obligatorios");
+      setMensajePaquetes("Nombre y número de clases son obligatorios");
       return;
     }
     setCreandoPaquete(true);
@@ -645,7 +645,7 @@ export default function Dashboard() {
     );
   };
 
-  // --- ConfiguraciÃ³n de cobro ---
+  // --- Configuración de cobro ---
   const abrirConfigCobro = () => {
     setEditMpLink(maestro.mp_link || "");
     setEditClabe(maestro.clabe || "");
@@ -713,18 +713,18 @@ export default function Dashboard() {
   const compartirWhatsApp = (paquete: any) => {
     const precio = paquete.precio ? `$${Number(paquete.precio).toLocaleString("es-MX")} MXN` : "";
     const partes: string[] = [];
-    partes.push(`ðŸ’³ *Pago de paquete: ${paquete.nombre}*`);
+    partes.push(`💳 *Pago de paquete: ${paquete.nombre}*`);
     if (precio) partes.push(`Monto: *${precio}*`);
     partes.push("");
 
     if (maestro.mp_link) {
-      partes.push(`ðŸŸ¡ *Mercado Pago*`);
+      partes.push(`🟡 *Mercado Pago*`);
       partes.push(maestro.mp_link);
       partes.push("");
     }
 
     if (maestro.clabe) {
-      partes.push(`ðŸ¦ *Transferencia bancaria*`);
+      partes.push(`🏦 *Transferencia bancaria*`);
       if (maestro.banco) partes.push(`Banco: ${maestro.banco}`);
       if (maestro.titular) partes.push(`Titular: ${maestro.titular}`);
       partes.push(`CLABE: ${maestro.clabe}`);
@@ -759,11 +759,11 @@ export default function Dashboard() {
     if (!g.horario_dias?.length && !g.horario_hora) return null;
     const dias = (g.horario_dias || []).join(", ");
     const hora = g.horario_hora || "";
-    if (dias && hora) return `${dias} Â· ${hora}`;
+    if (dias && hora) return `${dias} · ${hora}`;
     return dias || hora;
   };
 
-  // Â¿Tiene al menos un mÃ©todo de cobro configurado?
+  // ¿Tiene al menos un método de cobro configurado?
   const tieneConfigCobro = !!(maestro.mp_link || maestro.clabe);
 
   return (
@@ -791,7 +791,7 @@ export default function Dashboard() {
                   onClick={() => setMostrarConfirmCancelar(true)}
                   style={{ background: "none", border: "none", color: "#64748b", fontSize: "11px", cursor: "pointer", padding: "2px 0", textDecoration: "underline", marginTop: "2px" }}
                 >
-                  cancelar suscripciÃ³n
+                  cancelar suscripción
                 </button>
               )}
             </div>
@@ -802,15 +802,15 @@ export default function Dashboard() {
             )}
             {maestro.plan === "premium" ? (
               <a href="/dashboard/diario" style={{ background: "linear-gradient(135deg, #667eea, #764ba2)", color: "white", border: "none", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "700", textDecoration: "none" }}>
-                ðŸ“” BitÃ¡cora y Diario del Maestro
+                📋 Bitácora y Diario del Maestro
               </a>
             ) : (
               <button onClick={() => setMostrarModalPago(true)} style={{ background: "linear-gradient(135deg, #667eea, #764ba2)", color: "white", border: "none", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "700", cursor: "pointer" }}>
-                ðŸ”’ BitÃ¡cora y Diario del Maestro
+                📒 Bitácora y Diario del Maestro
               </button>
             )}
             <a href="/dashboard/evaluaciones" style={{ background: "rgba(99,102,241,0.2)", color: "#818cf8", border: "1px solid rgba(99,102,241,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "700", textDecoration: "none" }}>
-              ðŸ“ Evaluaciones
+              📝 Evaluaciones
             </a>
             <button onClick={cerrarSesion} style={{ background: "rgba(239,68,68,0.2)", color: "#f87171", border: "1px solid rgba(239,68,68,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", cursor: "pointer" }}>
               Cerrar sesion
@@ -820,25 +820,25 @@ export default function Dashboard() {
 
         {maestro.plan !== "premium" && (
           <div style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.2)", borderRadius: "12px", padding: "12px 16px", marginBottom: "20px", color: "#c7d2fe", fontSize: "13px" }}>
-            ðŸ“‹ Tu plan gratis incluye <strong>1 grupo</strong> con alumnos ilimitados ({grupos.length}/1 usado). Para crear 2 o mas grupos, actualiza a Premium ($49/mes).
+            📋 Tu plan gratis incluye <strong>1 grupo</strong> con alumnos ilimitados ({grupos.length}/1 usado). Para crear 2 o mas grupos, actualiza a Premium ($49/mes).
           </div>
         )}
 
         {avisoGafetes && (
           <div style={{ background: avisoGafetes.fondo, border: `1px solid ${avisoGafetes.borde}`, borderRadius: "12px", padding: "14px 16px", marginBottom: "20px", color: "white", fontSize: "14px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
             <span>{avisoGafetes.texto}</span>
-            <button onClick={() => setAvisoGafetes(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "18px", cursor: "pointer", lineHeight: 1 }}>Ã—</button>
+            <button onClick={() => setAvisoGafetes(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "18px", cursor: "pointer", lineHeight: 1 }}>×</button>
           </div>
         )}
         <div style={{ background: "linear-gradient(135deg, rgba(34,197,94,0.12), rgba(99,102,241,0.12))", border: "1px solid rgba(34,197,94,0.3)", borderRadius: "12px", padding: "14px 16px", marginBottom: "20px", display: "flex", gap: "12px", alignItems: "flex-start" }}>
-          <div style={{ fontSize: "26px", lineHeight: 1 }}>ðŸŽ¨</div>
+          <div style={{ fontSize: "26px", lineHeight: 1 }}>🎨</div>
           <div>
             <p style={{ margin: 0, fontSize: "14px", fontWeight: 700, color: "#e2e8f0" }}>
               <span style={{ background: "#22c55e", color: "#052e16", fontSize: "10px", fontWeight: 800, padding: "2px 7px", borderRadius: "20px", marginRight: "8px", verticalAlign: "middle" }}>NUEVO</span>
               Personaliza tus gafetes
             </p>
             <p style={{ margin: "6px 0 0", fontSize: "13px", color: "#cbd5e1", lineHeight: 1.5 }}>
-              Al dar clic en <strong>ðŸªª Descargar gafetes</strong> puedes elegir el <strong>color</strong>, el <strong>diseÃ±o</strong> (ClÃ¡sico, Moderno, Infantil o Minimalista) y el <strong>tamaÃ±o</strong> (credencial, mediano o grande para colgar). TambiÃ©n puedes agregar el nombre de tu escuela y el ciclo escolar. El cÃ³digo QR no cambia: los gafetes que ya imprimiste siguen funcionando.
+              Al dar clic en <strong>🪪 Descargar gafetes</strong> puedes elegir el <strong>color</strong>, el <strong>diseño</strong> (Clásico, Moderno, Infantil o Minimalista) y el <strong>tamaño</strong> (credencial, mediano o grande para colgar). También puedes agregar el nombre de tu escuela y el ciclo escolar. El código QR no cambia: los gafetes que ya imprimiste siguen funcionando.
             </p>
           </div>
         </div>
@@ -846,15 +846,15 @@ export default function Dashboard() {
         {/* Aviso de cobro para academias */}
         {grupos.some((g) => g.tipo === "academia") && (
           <div style={{ background: "linear-gradient(135deg, rgba(16,185,129,0.1), rgba(245,158,11,0.1))", border: "1px solid rgba(16,185,129,0.3)", borderRadius: "12px", padding: "14px 16px", marginBottom: "20px", display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
-            <div style={{ fontSize: "24px", lineHeight: 1 }}>ðŸ’³</div>
+            <div style={{ fontSize: "24px", lineHeight: 1 }}>💳</div>
             <div style={{ flex: 1 }}>
               <p style={{ margin: 0, fontSize: "14px", fontWeight: 700, color: "#e2e8f0" }}>
-                {tieneConfigCobro ? "Cobro configurado" : "Configura cÃ³mo cobrar a tus alumnos"}
+                {tieneConfigCobro ? "Cobro configurado" : "Configura cómo cobrar a tus alumnos"}
               </p>
               <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#94a3b8" }}>
                 {tieneConfigCobro
-                  ? `${maestro.mp_link ? "Mercado Pago âœ“" : ""}${maestro.mp_link && maestro.clabe ? " Â· " : ""}${maestro.clabe ? "Transferencia âœ“" : ""} â€” Usa el botÃ³n ðŸ’³ Cobrar en cada paquete`
-                  : "Agrega tu link de Mercado Pago o CLABE para generar mensajes de cobro fÃ¡cilmente"}
+                  ? `${maestro.mp_link ? "Mercado Pago âœ“" : ""}${maestro.mp_link && maestro.clabe ? " · " : ""}${maestro.clabe ? "Transferencia âœ“" : ""} â€” Usa el botón 💳 Cobrar en cada paquete`
+                  : "Agrega tu link de Mercado Pago o CLABE para generar mensajes de cobro fácilmente"}
               </p>
             </div>
             <button
@@ -879,7 +879,7 @@ export default function Dashboard() {
 
             {/* Selector tipo de grupo */}
             <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-              {([["escuela", "ðŸ« Grupo escolar", "Primaria, secundaria, etc."], ["academia", "ðŸŽ“ Academia / estudio", "Yoga, danza, idiomas, etc."]] as const).map(([tipo, titulo, sub]) => (
+              {([["escuela", "🏫 Grupo escolar", "Primaria, secundaria, etc."], ["academia", "🎜 Academia / estudio", "Yoga, danza, idiomas, etc."]] as const).map(([tipo, titulo, sub]) => (
                 <button
                   key={tipo}
                   type="button"
@@ -922,26 +922,26 @@ export default function Dashboard() {
                 {["secundaria", "media_superior", "superior"].includes(nivelEducativo) && (
                   <div style={{ marginBottom: "16px" }}>
                     <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Nombre de la asignatura (opcional)</label>
-                    <input value={asignatura} onChange={(e) => setAsignatura(e.target.value)} maxLength={80} placeholder="Ej. MatemÃ¡ticas, Historia, ProgramaciÃ³n" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
-                    <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>AparecerÃ¡ en los cÃ³digos QR y en los gafetes.</p>
+                    <input value={asignatura} onChange={(e) => setAsignatura(e.target.value)} maxLength={80} placeholder="Ej. Matemáticas, Historia, Programación" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                    <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>Aparecerá en los códigos QR y en los gafetes.</p>
                   </div>
                 )}
                 <div style={{ marginBottom: "16px" }}>
                   <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Escuela o turno (opcional)</label>
-                  <input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Matutino, Vespertino, Esc. Benito JuÃ¡rez" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
-                  <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>Ãštil si das clases en dos escuelas o turnos y tienes grupos con el mismo nombre.</p>
+                  <input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Matutino, Vespertino, Esc. Benito Juárez" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                  <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>Útil si das clases en dos escuelas o turnos y tienes grupos con el mismo nombre.</p>
                 </div>
               </>
             ) : (
               <>
                 <div style={{ marginBottom: "16px" }}>
                   <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Nombre de la actividad</label>
-                  <input value={asignatura} onChange={(e) => setAsignatura(e.target.value)} maxLength={80} placeholder="Ej. Yoga, Zumba, Danza, InglÃ©s, Pintura" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                  <input value={asignatura} onChange={(e) => setAsignatura(e.target.value)} maxLength={80} placeholder="Ej. Yoga, Zumba, Danza, Inglés, Pintura" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
                 </div>
                 <div style={{ marginBottom: "16px" }}>
                   <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Nombre del grupo (ej. Nivel, turno, horario)</label>
-                  <input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Principiantes, Avanzado, MaÃ±anas" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
-                  <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>Opcional. Ãštil si tienes varios grupos de la misma actividad.</p>
+                  <input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Principiantes, Avanzado, Mañanas" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                  <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>Opcional. Útil si tienes varios grupos de la misma actividad.</p>
                 </div>
               </>
             )}
@@ -958,7 +958,7 @@ export default function Dashboard() {
 
         {grupos.length === 0 ? (
           <div style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "40px", textAlign: "center", color: "#64748b" }}>
-            <div style={{ fontSize: "48px", marginBottom: "12px" }}>ðŸ“‹</div>
+            <div style={{ fontSize: "48px", marginBottom: "12px" }}>📋</div>
             <p style={{ fontSize: "16px" }}>No tienes grupos todavia</p>
             <p style={{ fontSize: "14px" }}>Crea tu primer grupo para empezar</p>
           </div>
@@ -971,13 +971,13 @@ export default function Dashboard() {
                   {g.asignatura && (<p style={{ margin: "4px 0 0 0", color: "#a5b4fc", fontSize: "13px", fontWeight: "600" }}>{g.asignatura}</p>)}
                   {g.etiqueta && (
                     <span style={{ display: "inline-block", marginTop: "6px", background: "rgba(56,189,248,0.15)", color: "#7dd3fc", border: "1px solid rgba(56,189,248,0.3)", padding: "2px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: 700 }}>
-                      ðŸ« {g.etiqueta}
+                      🏫 {g.etiqueta}
                     </span>
                   )}
                   {/* Horario badge para academias */}
                   {g.tipo === "academia" && textoHorario(g) && (
                     <span style={{ display: "inline-block", marginTop: "6px", marginLeft: "6px", background: "rgba(168,85,247,0.15)", color: "#c084fc", border: "1px solid rgba(168,85,247,0.3)", padding: "2px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: 700 }}>
-                      ðŸ• {textoHorario(g)}
+                      🕐 {textoHorario(g)}
                     </span>
                   )}
                   {conteoClaves[claveGrupo(g)] > 1 && (
@@ -1006,12 +1006,12 @@ export default function Dashboard() {
                       <button
                         onClick={() => abrirPaquetes(g)}
                         style={{ background: "rgba(16,185,129,0.15)", color: "#34d399", border: "1px solid rgba(16,185,129,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "600", cursor: "pointer" }}>
-                        ðŸŽ« Paquetes
+                        🎫 Paquetes
                       </button>
                       <button
                         onClick={() => abrirHorario(g)}
                         style={{ background: "rgba(168,85,247,0.15)", color: "#c084fc", border: "1px solid rgba(168,85,247,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "600", cursor: "pointer" }}>
-                        ðŸ• Horario
+                        🕐 Horario
                       </button>
                     </>
                   )}
@@ -1025,7 +1025,7 @@ export default function Dashboard() {
                       padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "600",
                       cursor: generandoGafetesId === g.id ? "wait" : "pointer",
                     }}>
-                    {generandoGafetesId === g.id ? "Generando..." : g.gafetes_pagado ? "ðŸªª Descargar gafetes" : "ðŸªª Gafetes $99"}
+                    {generandoGafetesId === g.id ? "Generando..." : g.gafetes_pagado ? "🪪 Descargar gafetes" : "🪪 Gafetes $99"}
                   </button>
                   <button onClick={() => abrirEliminarGrupo(g)} style={{ background: "rgba(239,68,68,0.15)", color: "#f87171", border: "1px solid rgba(239,68,68,0.25)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "600", cursor: "pointer" }}>
                     Eliminar
@@ -1037,18 +1037,18 @@ export default function Dashboard() {
         )}
 
         <div style={{ marginTop: "40px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "20px", textAlign: "center" }}>
-          <h3 style={{ margin: "0 0 8px 0", fontSize: "15px", fontWeight: "700" }}>Â¿Necesitas ayuda?</h3>
-          <p style={{ margin: "0 0 12px 0", color: "#94a3b8", fontSize: "13px" }}>Si tienes dudas o algÃºn problema, contÃ¡ctanos:</p>
+          <h3 style={{ margin: "0 0 8px 0", fontSize: "15px", fontWeight: "700" }}>¿Necesitas ayuda?</h3>
+          <p style={{ margin: "0 0 12px 0", color: "#94a3b8", fontSize: "13px" }}>Si tienes dudas o algún problema, contáctanos:</p>
           <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
             <a href="mailto:aidabereniceh@gmail.com" style={{ background: "rgba(99,102,241,0.2)", color: "#818cf8", border: "1px solid rgba(99,102,241,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "600", textDecoration: "none" }}>
               âœ‰ï¸ Email
             </a>
             <a href="/api/contacto" target="_blank" rel="noopener noreferrer" style={{ background: "rgba(34,197,94,0.2)", color: "#4ade80", border: "1px solid rgba(34,197,94,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "600", textDecoration: "none" }}>
-              ðŸ’¬ WhatsApp
+              💬 WhatsApp
             </a>
           </div>
           <div style={{ marginTop: "16px", display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
-            <a href="/terminos-y-condiciones" style={{ color: "#64748b", fontSize: "12px", textDecoration: "underline" }}>TÃ©rminos y Condiciones</a>
+            <a href="/terminos-y-condiciones" style={{ color: "#64748b", fontSize: "12px", textDecoration: "underline" }}>Términos y Condiciones</a>
             <a href="/aviso-de-privacidad" style={{ color: "#64748b", fontSize: "12px", textDecoration: "underline" }}>Aviso de Privacidad</a>
           </div>
         </div>
@@ -1060,17 +1060,17 @@ export default function Dashboard() {
             <h3 style={{ margin: "0 0 6px 0", fontSize: "18px", fontWeight: "700", textAlign: "center" }}>Elige como pagar</h3>
             <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: "13px", textAlign: "center" }}>Plan Premium - $49 MXN/mes</p>
             <button onClick={irASuscripcion} disabled={cargandoPago} style={{ width: "100%", padding: "14px", background: "linear-gradient(135deg, #667eea, #764ba2)", color: "white", border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: "700", cursor: cargandoPago ? "not-allowed" : "pointer", marginBottom: "10px" }}>
-              ðŸ’³ SuscripciÃ³n automÃ¡tica (tarjeta)
+              💳 Suscripción automática (tarjeta)
             </button>
             <p style={{ margin: "0 0 16px 0", color: "#64748b", fontSize: "11px", textAlign: "center" }}>
               Se renueva sola cada mes. Cancela cuando quieras.<br />
-              <strong style={{ color: "#fbbf24" }}>Importante:</strong> inicia sesiÃ³n en Mercado Pago con el mismo correo que usas en PasaLista ({maestro?.email}).
+              <strong style={{ color: "#fbbf24" }}>Importante:</strong> inicia sesión en Mercado Pago con el mismo correo que usas en PasaLista ({maestro?.email}).
             </p>
             <button onClick={irAPagarManual} disabled={cargandoPago} style={{ width: "100%", padding: "14px", background: "rgba(255,255,255,0.1)", color: "white", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "10px", fontSize: "14px", fontWeight: "700", cursor: cargandoPago ? "not-allowed" : "pointer", marginBottom: "10px" }}>
-              ðŸª Pago Ãºnico (tarjeta, OXXO, SPEI)
+              🏪 Pago único (tarjeta, OXXO, SPEI)
             </button>
             <p style={{ margin: "0 0 20px 0", color: "#64748b", fontSize: "11px", textAlign: "center" }}>
-              Pagas cada mes manualmente, sin renovaciÃ³n automÃ¡tica. Recomendado si tu correo de Mercado Pago es distinto al de PasaLista.
+              Pagas cada mes manualmente, sin renovación automática. Recomendado si tu correo de Mercado Pago es distinto al de PasaLista.
             </p>
             <button onClick={() => setMostrarModalPago(false)} disabled={cargandoPago} style={{ width: "100%", padding: "10px", background: "none", color: "#94a3b8", border: "none", fontSize: "13px", cursor: "pointer" }}>
               Cancelar
@@ -1083,16 +1083,16 @@ export default function Dashboard() {
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "380px", width: "100%", textAlign: "center" }}>
             <div style={{ fontSize: "40px", marginBottom: "12px" }}>âš ï¸</div>
-            <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>Â¿Cancelar suscripciÃ³n automÃ¡tica?</h3>
+            <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>¿Cancelar suscripción automática?</h3>
             <p style={{ margin: "0 0 24px 0", color: "#94a3b8", fontSize: "14px", lineHeight: 1.5 }}>
-              No se te cobrarÃ¡ de nuevo. Tu Premium sigue activo hasta que termine el periodo ya pagado.
+              No se te cobrará de nuevo. Tu Premium sigue activo hasta que termine el periodo ya pagado.
             </p>
             <div style={{ display: "flex", gap: "10px" }}>
               <button onClick={() => setMostrarConfirmCancelar(false)} disabled={cargandoCancelar} style={{ flex: 1, padding: "12px", background: "rgba(255,255,255,0.1)", color: "white", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "10px", fontSize: "14px", fontWeight: "600", cursor: cargandoCancelar ? "not-allowed" : "pointer" }}>
                 Volver
               </button>
               <button onClick={cancelarSuscripcion} disabled={cargandoCancelar} style={{ flex: 1, padding: "12px", background: cargandoCancelar ? "#7f1d1d" : "#ef4444", color: "white", border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: "700", cursor: cargandoCancelar ? "not-allowed" : "pointer" }}>
-                {cargandoCancelar ? "Cancelando..." : "SÃ­, cancelar"}
+                {cargandoCancelar ? "Cancelando..." : "Sí, cancelar"}
               </button>
             </div>
           </div>
@@ -1114,7 +1114,7 @@ export default function Dashboard() {
                 </div>
                 <div style={{ marginBottom: "16px" }}>
                   <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Horario o etiqueta (opcional)</label>
-                  <input value={editEtiqueta} onChange={(e) => setEditEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Lunes y miÃ©rcoles 6pm, Grupo maÃ±anas" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                  <input value={editEtiqueta} onChange={(e) => setEditEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Lunes y miércoles 6pm, Grupo mañanas" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
                 </div>
               </>
             ) : (
@@ -1128,12 +1128,12 @@ export default function Dashboard() {
                 {["secundaria", "media_superior", "superior"].includes(editNivel) && (
                   <div style={{ marginBottom: "16px" }}>
                     <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Nombre de la asignatura (opcional)</label>
-                    <input value={editAsignatura} onChange={(e) => setEditAsignatura(e.target.value)} maxLength={80} placeholder="Ej. MatemÃ¡ticas, Historia, ProgramaciÃ³n" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                    <input value={editAsignatura} onChange={(e) => setEditAsignatura(e.target.value)} maxLength={80} placeholder="Ej. Matemáticas, Historia, Programación" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
                   </div>
                 )}
                 <div style={{ marginBottom: "16px" }}>
                   <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Escuela o turno (opcional)</label>
-                  <input value={editEtiqueta} onChange={(e) => setEditEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Matutino, Vespertino, Esc. Benito JuÃ¡rez" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                  <input value={editEtiqueta} onChange={(e) => setEditEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Matutino, Vespertino, Esc. Benito Juárez" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
                 </div>
               </>
             )}
@@ -1157,7 +1157,7 @@ export default function Dashboard() {
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "480px", width: "100%", maxHeight: "85vh", display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
               <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>Gestionar alumnos</h3>
-              <button onClick={() => setGrupoGestionando(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "20px", cursor: "pointer", lineHeight: 1 }}>Ã—</button>
+              <button onClick={() => setGrupoGestionando(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "20px", cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
             <p style={{ margin: "0 0 4px 0", color: "#94a3b8", fontSize: "13px" }}>Grupo {grupoGestionando.nombre}</p>
             <p style={{ margin: "0 0 12px 0", color: "#64748b", fontSize: "11px" }}>Toca el nombre de un alumno para ver o editar su ficha.</p>
@@ -1175,7 +1175,7 @@ export default function Dashboard() {
                         {a.nombre}
                       </button>
                       {a.tutor_whatsapp && (
-                        <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#4ade80" }}>ðŸ“± {a.tutor_whatsapp}</p>
+                        <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#4ade80" }}>📱 {a.tutor_whatsapp}</p>
                       )}
                     </div>
                     <button onClick={() => setAlumnoABaja(a)} disabled={dandoDeBajaId === a.id} style={{ background: "rgba(239,68,68,0.15)", color: "#f87171", border: "1px solid rgba(239,68,68,0.25)", padding: "5px 10px", borderRadius: "8px", fontSize: "11px", fontWeight: "600", cursor: dandoDeBajaId === a.id ? "not-allowed" : "pointer", flexShrink: 0, marginLeft: "8px" }}>
@@ -1206,26 +1206,26 @@ export default function Dashboard() {
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "420px", width: "100%" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
               <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>Ficha del alumno</h3>
-              <button onClick={() => setFichaAlumno(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "20px", cursor: "pointer", lineHeight: 1 }}>Ã—</button>
+              <button onClick={() => setFichaAlumno(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "20px", cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
             <p style={{ margin: "0 0 20px 0", color: "#a5b4fc", fontSize: "13px", fontWeight: "600" }}>{fichaAlumno.nombre}</p>
             <div style={{ marginBottom: "14px" }}>
               <label style={{ fontSize: "12px", color: "#94a3b8", display: "block", marginBottom: "5px" }}>Nombre del tutor / familiar</label>
-              <input value={editFicha.tutor_nombre} onChange={(e) => setEditFicha((p) => ({ ...p, tutor_nombre: e.target.value }))} maxLength={100} placeholder="Ej. MarÃ­a LÃ³pez" style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white", fontSize: "14px", boxSizing: "border-box" }} />
+              <input value={editFicha.tutor_nombre} onChange={(e) => setEditFicha((p) => ({ ...p, tutor_nombre: e.target.value }))} maxLength={100} placeholder="Ej. María López" style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white", fontSize: "14px", boxSizing: "border-box" }} />
             </div>
             <div style={{ marginBottom: "14px" }}>
-              <label style={{ fontSize: "12px", color: "#94a3b8", display: "block", marginBottom: "5px" }}>WhatsApp del tutor (10 dÃ­gitos)</label>
+              <label style={{ fontSize: "12px", color: "#94a3b8", display: "block", marginBottom: "5px" }}>WhatsApp del tutor (10 dígitos)</label>
               <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                 <input value={editFicha.tutor_whatsapp} onChange={(e) => setEditFicha((p) => ({ ...p, tutor_whatsapp: e.target.value.replace(/\D/g, "").slice(0, 10) }))} placeholder="5512345678" inputMode="numeric" style={{ flex: 1, padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white", fontSize: "14px", boxSizing: "border-box" }} />
                 {editFicha.tutor_whatsapp.length === 10 && (
                   <a href={`https://wa.me/52${editFicha.tutor_whatsapp}`} target="_blank" rel="noopener noreferrer" style={{ background: "rgba(34,197,94,0.2)", color: "#4ade80", border: "1px solid rgba(34,197,94,0.3)", padding: "10px 12px", borderRadius: "8px", fontSize: "13px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap" }}>
-                    ðŸ’¬ Escribir
+                    💬 Escribir
                   </a>
                 )}
               </div>
             </div>
             <div style={{ marginBottom: "14px" }}>
-              <label style={{ fontSize: "12px", color: "#94a3b8", display: "block", marginBottom: "5px" }}>Fecha de inscripciÃ³n</label>
+              <label style={{ fontSize: "12px", color: "#94a3b8", display: "block", marginBottom: "5px" }}>Fecha de inscripción</label>
               <input type="date" value={editFicha.fecha_inscripcion} onChange={(e) => setEditFicha((p) => ({ ...p, fecha_inscripcion: e.target.value }))} style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white", fontSize: "14px", boxSizing: "border-box", colorScheme: "dark" }} />
             </div>
             <div style={{ marginBottom: "18px" }}>
@@ -1251,16 +1251,16 @@ export default function Dashboard() {
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1100 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "380px", width: "100%", textAlign: "center" }}>
             <div style={{ fontSize: "40px", marginBottom: "12px" }}>âš ï¸</div>
-            <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>Â¿Dar de baja a {alumnoABaja.nombre}?</h3>
+            <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>¿Dar de baja a {alumnoABaja.nombre}?</h3>
             <p style={{ margin: "0 0 24px 0", color: "#94a3b8", fontSize: "14px", lineHeight: 1.5 }}>
-              Ya no aparecerÃ¡ en la lista ni en nuevos cÃ³digos QR. Su historial de asistencia se conserva.
+              Ya no aparecerá en la lista ni en nuevos códigos QR. Su historial de asistencia se conserva.
             </p>
             <div style={{ display: "flex", gap: "10px" }}>
               <button onClick={() => setAlumnoABaja(null)} disabled={!!dandoDeBajaId} style={{ flex: 1, padding: "12px", background: "rgba(255,255,255,0.1)", color: "white", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "10px", fontSize: "14px", fontWeight: "600", cursor: dandoDeBajaId ? "not-allowed" : "pointer" }}>
                 Cancelar
               </button>
               <button onClick={confirmarBajaAlumno} disabled={!!dandoDeBajaId} style={{ flex: 1, padding: "12px", background: dandoDeBajaId ? "#7f1d1d" : "#ef4444", color: "white", border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: "700", cursor: dandoDeBajaId ? "not-allowed" : "pointer" }}>
-                {dandoDeBajaId ? "..." : "SÃ­, dar de baja"}
+                {dandoDeBajaId ? "..." : "Sí, dar de baja"}
               </button>
             </div>
           </div>
@@ -1279,7 +1279,7 @@ export default function Dashboard() {
       {grupoDuplicado && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1100 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "420px", width: "100%", textAlign: "center" }}>
-            <div style={{ fontSize: "40px", marginBottom: "12px" }}>ðŸ“‹</div>
+            <div style={{ fontSize: "40px", marginBottom: "12px" }}>📋</div>
             <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>Ya tienes un grupo igual</h3>
             <p style={{ margin: "0 0 8px 0", color: "#cbd5e1", fontSize: "14px", lineHeight: 1.5 }}>{grupoDuplicado}</p>
             <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: "13px", lineHeight: 1.5 }}>
@@ -1304,19 +1304,19 @@ export default function Dashboard() {
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "420px", width: "100%", textAlign: "center" }}>
             <div style={{ fontSize: "40px", marginBottom: "12px" }}>âš ï¸</div>
-            <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>Â¿Eliminar grupo {grupoAEliminar.nombre}?</h3>
+            <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>¿Eliminar grupo {grupoAEliminar.nombre}?</h3>
             <p style={{ margin: "0 0 12px 0", color: "#94a3b8", fontSize: "14px", lineHeight: 1.5 }}>
-              Se borrarÃ¡ el grupo junto con <strong style={{ color: "#e2e8f0" }}>toda su informaciÃ³n</strong>:
+              Se borrará el grupo junto con <strong style={{ color: "#e2e8f0" }}>toda su información</strong>:
             </p>
             <ul style={{ textAlign: "left", margin: "0 auto 14px", padding: "12px 16px 12px 34px", background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)", borderRadius: "10px", color: "#cbd5e1", fontSize: "13px", lineHeight: 1.7, maxWidth: "320px" }}>
-              <li>Alumnos y sus cÃ³digos QR</li>
-              <li>Registros de asistencia y salidas al baÃ±o</li>
+              <li>Alumnos y sus códigos QR</li>
+              <li>Registros de asistencia y salidas al baño</li>
               <li>Entradas del Diario del Maestro</li>
-              <li>Incidencias de la BitÃ¡cora</li>
+              <li>Incidencias de la Bitácora</li>
               <li>Evaluaciones, materias y tareas</li>
             </ul>
             <p style={{ margin: "0 0 20px 0", color: "#fca5a5", fontSize: "13px", fontWeight: 700 }}>
-              Esta acciÃ³n no se puede deshacer.
+              Esta acción no se puede deshacer.
             </p>
             {errorEliminar && (
               <div style={{ background: "#ef4444", color: "white", padding: "10px 12px", borderRadius: "10px", fontSize: "13px", fontWeight: 600, marginBottom: "14px", textAlign: "left" }}>
@@ -1328,7 +1328,7 @@ export default function Dashboard() {
                 Cancelar
               </button>
               <button onClick={eliminarGrupo} disabled={eliminando} style={{ flex: 1, padding: "12px", background: eliminando ? "#7f1d1d" : "#ef4444", color: "white", border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: "700", cursor: eliminando ? "not-allowed" : "pointer" }}>
-                {eliminando ? "Eliminando..." : errorEliminar ? "Intentar de nuevo" : "SÃ­, eliminar todo"}
+                {eliminando ? "Eliminando..." : errorEliminar ? "Intentar de nuevo" : "Sí, eliminar todo"}
               </button>
             </div>
           </div>
@@ -1340,8 +1340,8 @@ export default function Dashboard() {
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "560px", width: "100%", maxHeight: "88vh", display: "flex", flexDirection: "column", gap: "0" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>ðŸŽ« Paquetes de clases</h3>
-              <button onClick={() => setGrupoPaquetes(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>Ã—</button>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>🎫 Paquetes de clases</h3>
+              <button onClick={() => setGrupoPaquetes(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
             <p style={{ margin: "0 0 16px 0", color: "#94a3b8", fontSize: "13px" }}>{grupoPaquetes.nombre}</p>
 
@@ -1391,7 +1391,7 @@ export default function Dashboard() {
               {cargandoPaquetes ? (
                 <div style={{ padding: "16px", textAlign: "center", color: "#64748b", fontSize: "13px" }}>Cargando...</div>
               ) : paquetesGrupo.length === 0 ? (
-                <div style={{ padding: "16px", textAlign: "center", color: "#64748b", fontSize: "13px" }}>AÃºn no hay paquetes</div>
+                <div style={{ padding: "16px", textAlign: "center", color: "#64748b", fontSize: "13px" }}>Aún no hay paquetes</div>
               ) : (
                 paquetesGrupo.map((p) => (
                   <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
@@ -1403,12 +1403,12 @@ export default function Dashboard() {
                       )}
                     </div>
                     <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                      {/* BotÃ³n Cobrar */}
+                      {/* Botón Cobrar */}
                       <button
                         onClick={() => abrirModalCobro(p, grupoPaquetes)}
                         style={{ background: "rgba(245,158,11,0.15)", color: "#fbbf24", border: "1px solid rgba(245,158,11,0.3)", padding: "4px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: "600", cursor: "pointer" }}
                       >
-                        ðŸ’³ Cobrar
+                        💳 Cobrar
                       </button>
                       <button
                         onClick={() => eliminarPaquete(p.id)}
@@ -1436,7 +1436,7 @@ export default function Dashboard() {
                         <p style={{ margin: 0, fontSize: "13px", fontWeight: "600", color: "#e2e8f0" }}>{a.nombre}</p>
                         {ap ? (
                           <p style={{ margin: "2px 0 0", fontSize: "11px", color: ap.clases_restantes <= 2 ? "#f87171" : "#34d399" }}>
-                            {ap.clases_restantes <= 2 ? "âš ï¸" : "ðŸŽ«"} {ap.clases_restantes} clases restantes Â· {ap.paquetes?.nombre}
+                            {ap.clases_restantes <= 2 ? "âš ï¸" : "🎫"} {ap.clases_restantes} clases restantes · {ap.paquetes?.nombre}
                           </p>
                         ) : (
                           <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#64748b" }}>Sin paquete activo</p>
@@ -1454,7 +1454,7 @@ export default function Dashboard() {
                         <option value="">{asignandoAlumnoId === a.id ? "Asignando..." : ap ? "Cambiar paquete" : "Asignar paquete"}</option>
                         {paquetesGrupo.map((p) => (
                           <option key={p.id} value={p.id} style={{ background: "#1e1b4b" }}>
-                            {p.nombre} ({p.num_clases} clases{p.precio ? ` Â· $${Number(p.precio).toLocaleString("es-MX")}` : ""})
+                            {p.nombre} ({p.num_clases} clases{p.precio ? ` · $${Number(p.precio).toLocaleString("es-MX")}` : ""})
                           </option>
                         ))}
                       </select>
@@ -1472,13 +1472,13 @@ export default function Dashboard() {
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "420px", width: "100%" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>ðŸ• Horario del grupo</h3>
-              <button onClick={() => setGrupoHorario(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>Ã—</button>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>🕐 Horario del grupo</h3>
+              <button onClick={() => setGrupoHorario(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
             <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: "13px" }}>{grupoHorario.nombre}</p>
 
             <div style={{ marginBottom: "18px" }}>
-              <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "10px" }}>DÃ­as de clase</label>
+              <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "10px" }}>Días de clase</label>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 {DIAS.map((dia) => {
                   const activo = horarioDias.includes(dia);
@@ -1537,13 +1537,13 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* ===== Modal ConfiguraciÃ³n de Cobro ===== */}
+      {/* ===== Modal Configuración de Cobro ===== */}
       {mostrarConfigCobro && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "460px", width: "100%" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>ðŸ’³ Configurar cobro</h3>
-              <button onClick={() => setMostrarConfigCobro(false)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>Ã—</button>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>💳 Configurar cobro</h3>
+              <button onClick={() => setMostrarConfigCobro(false)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
             <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: "13px" }}>
               Agrega tus datos de cobro para generar mensajes listos para enviar a tus alumnos.
@@ -1551,7 +1551,7 @@ export default function Dashboard() {
 
             {/* Mercado Pago */}
             <div style={{ marginBottom: "6px" }}>
-              <label style={{ fontSize: "12px", color: "#fbbf24", display: "block", marginBottom: "5px", fontWeight: "700" }}>ðŸŸ¡ Link personalizado de Mercado Pago</label>
+              <label style={{ fontSize: "12px", color: "#fbbf24", display: "block", marginBottom: "5px", fontWeight: "700" }}>🟡 Link personalizado de Mercado Pago</label>
               <input
                 value={editMpLink}
                 onChange={(e) => setEditMpLink(e.target.value)}
@@ -1559,7 +1559,7 @@ export default function Dashboard() {
                 style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(245,158,11,0.3)", color: "white", fontSize: "13px", boxSizing: "border-box" }}
               />
               <p style={{ margin: "4px 0 14px", fontSize: "11px", color: "#64748b" }}>
-                En la app de Mercado Pago: Cobrar â†’ Mi link de cobro. Es el link que compartes tÃº, sin monto fijo.
+                En la app de Mercado Pago: Cobrar â†’ Mi link de cobro. Es el link que compartes tú, sin monto fijo.
               </p>
             </div>
 
@@ -1571,9 +1571,9 @@ export default function Dashboard() {
             </div>
 
             {/* Transferencia */}
-            <label style={{ fontSize: "12px", color: "#7dd3fc", display: "block", marginBottom: "10px", fontWeight: "700" }}>ðŸ¦ Datos para transferencia bancaria</label>
+            <label style={{ fontSize: "12px", color: "#7dd3fc", display: "block", marginBottom: "10px", fontWeight: "700" }}>🏦 Datos para transferencia bancaria</label>
             <div style={{ marginBottom: "10px" }}>
-              <label style={{ fontSize: "11px", color: "#94a3b8", display: "block", marginBottom: "4px" }}>CLABE (18 dÃ­gitos)</label>
+              <label style={{ fontSize: "11px", color: "#94a3b8", display: "block", marginBottom: "4px" }}>CLABE (18 dígitos)</label>
               <input
                 value={editClabe}
                 onChange={(e) => setEditClabe(e.target.value.replace(/\D/g, "").slice(0, 18))}
@@ -1628,8 +1628,8 @@ export default function Dashboard() {
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1200 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "440px", width: "100%" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>ðŸ’³ Cobrar paquete</h3>
-              <button onClick={() => setModalCobro(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>Ã—</button>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>💳 Cobrar paquete</h3>
+              <button onClick={() => setModalCobro(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
             <div style={{ marginBottom: "20px" }}>
               <p style={{ margin: 0, fontSize: "15px", fontWeight: "700", color: "#e2e8f0" }}>{modalCobro.paquete.nombre}</p>
@@ -1658,7 +1658,7 @@ export default function Dashboard() {
                 {/* Mercado Pago */}
                 {maestro.mp_link && (
                   <div style={{ background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.25)", borderRadius: "12px", padding: "14px", marginBottom: "12px" }}>
-                    <p style={{ margin: "0 0 8px", fontSize: "12px", fontWeight: "700", color: "#fbbf24" }}>ðŸŸ¡ Mercado Pago</p>
+                    <p style={{ margin: "0 0 8px", fontSize: "12px", fontWeight: "700", color: "#fbbf24" }}>🟡 Mercado Pago</p>
                     <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                       <code style={{ flex: 1, fontSize: "12px", color: "#e2e8f0", background: "rgba(0,0,0,0.3)", padding: "8px 10px", borderRadius: "6px", wordBreak: "break-all" }}>
                         {maestro.mp_link}
@@ -1676,7 +1676,7 @@ export default function Dashboard() {
                 {/* Transferencia */}
                 {maestro.clabe && (
                   <div style={{ background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.25)", borderRadius: "12px", padding: "14px", marginBottom: "12px" }}>
-                    <p style={{ margin: "0 0 8px", fontSize: "12px", fontWeight: "700", color: "#7dd3fc" }}>ðŸ¦ Transferencia bancaria</p>
+                    <p style={{ margin: "0 0 8px", fontSize: "12px", fontWeight: "700", color: "#7dd3fc" }}>🏦 Transferencia bancaria</p>
                     {maestro.banco && (
                       <p style={{ margin: "0 0 4px", fontSize: "12px", color: "#94a3b8" }}>Banco: <span style={{ color: "#e2e8f0", fontWeight: "600" }}>{maestro.banco}</span></p>
                     )}
@@ -1697,12 +1697,12 @@ export default function Dashboard() {
                   </div>
                 )}
 
-                {/* BotÃ³n WhatsApp */}
+                {/* Botón WhatsApp */}
                 <button
                   onClick={() => compartirWhatsApp(modalCobro.paquete)}
                   style={{ width: "100%", padding: "13px", background: "linear-gradient(135deg, #22c55e, #16a34a)", color: "white", border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: "700", cursor: "pointer", marginBottom: "10px" }}
                 >
-                  ðŸ’¬ Compartir por WhatsApp
+                  💬 Compartir por WhatsApp
                 </button>
               </>
             )}
