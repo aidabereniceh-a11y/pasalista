@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect, useRef } from "react";
 import PersonalizarGafetes from "../../components/PersonalizarGafetes";
 
@@ -6,6 +6,7 @@ export default function Dashboard() {
   const [maestro, setMaestro] = useState<any>(null);
   const [grupos, setGrupos] = useState<any[]>([]);
   const [mostrarFormGrupo, setMostrarFormGrupo] = useState(false);
+  const [tipoNuevoGrupo, setTipoNuevoGrupo] = useState<"escuela" | "academia">("escuela");
   const [grado, setGrado] = useState("1");
   const [grupo, setGrupo] = useState("A");
   const [nivelEducativo, setNivelEducativo] = useState("primaria");
@@ -176,10 +177,11 @@ export default function Dashboard() {
         grado,
         grupo,
         alumnos: listaAlumnos,
-        nivelEducativo,
-        asignatura: ["secundaria", "media_superior", "superior"].includes(nivelEducativo) ? asignatura.trim() : "",
+        nivelEducativo: tipoNuevoGrupo === "academia" ? "academia" : nivelEducativo,
+        asignatura: asignatura.trim(),
         etiqueta: etiqueta.trim(),
         confirmarDuplicado,
+        tipo: tipoNuevoGrupo,
       }),
     });
     const data = await res.json();
@@ -744,38 +746,75 @@ export default function Dashboard() {
         {mostrarFormGrupo && (
           <div style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "24px", marginBottom: "24px" }}>
             <h3 style={{ margin: "0 0 16px 0", fontSize: "16px" }}>Crear nuevo grupo</h3>
-            <div style={{ marginBottom: "16px" }}>
-              <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Nivel educativo</label>
-              <select value={nivelEducativo} onChange={(e) => setNivelEducativo(e.target.value)} style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px" }}>
-                {[["preescolar","Preescolar"],["primaria","Primaria"],["secundaria","Secundaria"],["media_superior","Media superior"],["superior","Superior"]].map(([v, t]) => (<option key={v} value={v} style={{ background: "#1e1b4b" }}>{t}</option>))}
-              </select>
+
+            {/* Selector tipo de grupo */}
+            <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
+              {([["escuela", "🏫 Grupo escolar", "Primaria, secundaria, etc."], ["academia", "🎓 Academia / estudio", "Yoga, danza, idiomas, etc."]] as const).map(([tipo, titulo, sub]) => (
+                <button
+                  key={tipo}
+                  type="button"
+                  onClick={() => setTipoNuevoGrupo(tipo)}
+                  style={{
+                    flex: 1, padding: "12px", borderRadius: "12px", cursor: "pointer", textAlign: "left",
+                    background: tipoNuevoGrupo === tipo ? "rgba(99,102,241,0.2)" : "rgba(255,255,255,0.05)",
+                    border: tipoNuevoGrupo === tipo ? "2px solid rgba(99,102,241,0.6)" : "2px solid rgba(255,255,255,0.1)",
+                    color: "white",
+                  }}
+                >
+                  <div style={{ fontSize: "14px", fontWeight: "700" }}>{titulo}</div>
+                  <div style={{ fontSize: "11px", color: "#94a3b8", marginTop: "2px" }}>{sub}</div>
+                </button>
+              ))}
             </div>
-            <div style={{ display: "flex", gap: "12px", marginBottom: "16px" }}>
-              <div style={{ flex: 1 }}>
-                <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Grado</label>
-                <select value={grado} onChange={(e) => setGrado(e.target.value)} style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px" }}>
-                  {["1","2","3","4","5","6"].map((g) => (<option key={g} value={g} style={{ background: "#1e1b4b" }}>{g} Grado</option>))}
-                </select>
-              </div>
-              <div style={{ flex: 1 }}>
-                <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Grupo</label>
-                <select value={grupo} onChange={(e) => setGrupo(e.target.value)} style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px" }}>
-                  {["A","B","C","D","E","F","G","H","I","J","K","L"].map((g) => (<option key={g} value={g} style={{ background: "#1e1b4b" }}>Grupo {g}</option>))}
-                </select>
-              </div>
-            </div>
-            {["secundaria", "media_superior", "superior"].includes(nivelEducativo) && (
-              <div style={{ marginBottom: "16px" }}>
-                <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Nombre de la asignatura (opcional)</label>
-                <input value={asignatura} onChange={(e) => setAsignatura(e.target.value)} maxLength={80} placeholder="Ej. Matemáticas, Historia, Programación" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
-                <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>Aparecerá en los códigos QR y en los gafetes.</p>
-              </div>
+
+            {tipoNuevoGrupo === "escuela" ? (
+              <>
+                <div style={{ marginBottom: "16px" }}>
+                  <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Nivel educativo</label>
+                  <select value={nivelEducativo} onChange={(e) => setNivelEducativo(e.target.value)} style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px" }}>
+                    {[["preescolar","Preescolar"],["primaria","Primaria"],["secundaria","Secundaria"],["media_superior","Media superior"],["superior","Superior"]].map(([v, t]) => (<option key={v} value={v} style={{ background: "#1e1b4b" }}>{t}</option>))}
+                  </select>
+                </div>
+                <div style={{ display: "flex", gap: "12px", marginBottom: "16px" }}>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Grado</label>
+                    <select value={grado} onChange={(e) => setGrado(e.target.value)} style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px" }}>
+                      {["1","2","3","4","5","6"].map((g) => (<option key={g} value={g} style={{ background: "#1e1b4b" }}>{g} Grado</option>))}
+                    </select>
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Grupo</label>
+                    <select value={grupo} onChange={(e) => setGrupo(e.target.value)} style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px" }}>
+                      {["A","B","C","D","E","F","G","H","I","J","K","L"].map((g) => (<option key={g} value={g} style={{ background: "#1e1b4b" }}>Grupo {g}</option>))}
+                    </select>
+                  </div>
+                </div>
+                {["secundaria", "media_superior", "superior"].includes(nivelEducativo) && (
+                  <div style={{ marginBottom: "16px" }}>
+                    <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Nombre de la asignatura (opcional)</label>
+                    <input value={asignatura} onChange={(e) => setAsignatura(e.target.value)} maxLength={80} placeholder="Ej. Matemáticas, Historia, Programación" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                    <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>Aparecerá en los códigos QR y en los gafetes.</p>
+                  </div>
+                )}
+                <div style={{ marginBottom: "16px" }}>
+                  <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Escuela o turno (opcional)</label>
+                  <input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Matutino, Vespertino, Esc. Benito Juárez" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                  <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>Útil si das clases en dos escuelas o turnos y tienes grupos con el mismo nombre.</p>
+                </div>
+              </>
+            ) : (
+              <>
+                <div style={{ marginBottom: "16px" }}>
+                  <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Nombre de la actividad</label>
+                  <input value={asignatura} onChange={(e) => setAsignatura(e.target.value)} maxLength={80} placeholder="Ej. Yoga, Zumba, Danza, Inglés, Pintura" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                </div>
+                <div style={{ marginBottom: "16px" }}>
+                  <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Nombre del grupo (ej. Nivel, turno, horario)</label>
+                  <input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Principiantes, Avanzado, Mañanas" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                  <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>Opcional. Útil si tienes varios grupos de la misma actividad.</p>
+                </div>
+              </>
             )}
-            <div style={{ marginBottom: "16px" }}>
-              <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Escuela o turno (opcional)</label>
-              <input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} maxLength={60} placeholder="Ej. Matutino, Vespertino, Esc. Benito Juárez" style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "15px", boxSizing: "border-box" }} />
-              <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#64748b" }}>Útil si das clases en dos escuelas o turnos y tienes grupos con el mismo nombre.</p>
-            </div>
             <div style={{ marginBottom: "16px" }}>
               <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Lista de alumnos (un nombre por linea)</label>
               <textarea value={alumnos} onChange={(e) => setAlumnos(e.target.value)} placeholder={"GARCIA LOPEZ JUAN\nMARTINEZ PEREZ ANA"} rows={8} style={{ width: "100%", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "white", fontSize: "14px", resize: "vertical", boxSizing: "border-box" }} />
