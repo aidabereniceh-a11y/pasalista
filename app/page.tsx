@@ -237,7 +237,7 @@ export default function Home() {
               ✨ 100% gratis para empezar
             </div>
             <h1 style={{ fontSize: "clamp(32px, 6vw, 48px)", fontWeight: "800", margin: "0 0 16px 0", lineHeight: 1.2 }}>
-              Pasa lista en segundos con un QR
+              Pasa lista para escuelas y academias con un QR
             </h1>
             <p style={{ fontSize: "18px", opacity: 0.9, marginBottom: "32px", lineHeight: 1.6 }}>
               Olvida las listas en papel. Escanea el gafete QR de cada alumno con tu celular y listo, asistencia registrada al instante.
