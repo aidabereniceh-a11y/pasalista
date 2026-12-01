@@ -142,17 +142,17 @@ export default function Dashboard() {
     window.history.replaceState(null, "", "/dashboard");
 
     if (estado === "error") {
-      setAvisoGafetes({ fondo: "rgba(239,68,68,0.15)", borde: "rgba(239,68,68,0.4)", texto: "âŒ El pago de los gafetes no se completó. No se hizo ningún cobro. Puedes intentarlo de nuevo." });
+      setAvisoGafetes({ fondo: "rgba(239,68,68,0.15)", borde: "rgba(239,68,68,0.4)", texto: "❌ El pago de los gafetes no se completó. No se hizo ningún cobro. Puedes intentarlo de nuevo." });
       return;
     }
 
     if (estado === "pendiente") {
-      setAvisoGafetes({ fondo: "rgba(245,158,11,0.15)", borde: "rgba(245,158,11,0.4)", texto: "â³ Tu pago está pendiente (OXXO o transferencia). En cuanto Mercado Pago lo confirme, se activará el botón \"Descargar gafetes\". Puede tardar hasta 1 día hábil." });
+      setAvisoGafetes({ fondo: "rgba(245,158,11,0.15)", borde: "rgba(245,158,11,0.4)", texto: "⏳ Tu pago está pendiente (OXXO o transferencia). En cuanto Mercado Pago lo confirme, se activará el botón \"Descargar gafetes\". Puede tardar hasta 1 día hábil." });
       return;
     }
 
     if (estado === "ok") {
-      setAvisoGafetes({ fondo: "rgba(99,102,241,0.15)", borde: "rgba(99,102,241,0.4)", texto: "âœ… Pago recibido. Estamos confirmando tus gafetes con Mercado Pagoâ€¦" });
+      setAvisoGafetes({ fondo: "rgba(99,102,241,0.15)", borde: "rgba(99,102,241,0.4)", texto: "✅ Pago recibido. Estamos confirmando tus gafetes con Mercado Pago…" });
       let intentos = 0;
       const revisar = async () => {
         intentos++;
@@ -169,7 +169,7 @@ export default function Dashboard() {
         if (intentos < 20) {
           setTimeout(revisar, 3000);
         } else {
-          setAvisoGafetes({ fondo: "rgba(245,158,11,0.15)", borde: "rgba(245,158,11,0.4)", texto: "â³ Tu pago se recibió, pero la confirmación está tardando. Recarga esta página en unos minutos. Si en 1 hora no se desbloquean tus gafetes, escríbenos por WhatsApp y lo revisamos." });
+          setAvisoGafetes({ fondo: "rgba(245,158,11,0.15)", borde: "rgba(245,158,11,0.4)", texto: "⏳ Tu pago se recibió, pero la confirmación está tardando. Recarga esta página en unos minutos. Si en 1 hora no se desbloquean tus gafetes, escríbenos por WhatsApp y lo revisamos." });
         }
       };
       revisar();
@@ -293,7 +293,7 @@ export default function Dashboard() {
       }
 
       setGrupoAEliminar(null);
-      setAvisoGafetes({ fondo: "rgba(34,197,94,0.15)", borde: "rgba(34,197,94,0.4)", texto: `🗒️ El grupo ${grupoBorrado.nombre} y toda su información se eliminaron correctamente.` });
+      setAvisoGafetes({ fondo: "rgba(34,197,94,0.15)", borde: "rgba(34,197,94,0.4)", texto: `🗑️ El grupo ${grupoBorrado.nombre} y toda su información se eliminaron correctamente.` });
     } catch (err: any) {
       setErrorEliminar(err?.message || "No se pudo eliminar el grupo. Intenta de nuevo.");
     } finally {
@@ -520,7 +520,7 @@ export default function Dashboard() {
     setCargandoPaquetes(true);
     const res = await fetch(`/api/paquetes?grupoId=${grupoId}&maestroId=${maestro.id}`);
     const data = await res.json();
-    setPaquetesGrupo(Array.isArray(data) ? data : []);
+    setPaquetesGrupo(data.paquetes || []);
     setCargandoPaquetes(false);
   };
 
@@ -535,7 +535,7 @@ export default function Dashboard() {
     const resP = await fetch(`/api/alumno-paquetes?grupoId=${grupoId}`);
     const dataP = await resP.json();
     const mapa = new Map<number, any>();
-    for (const ap of (Array.isArray(dataP) ? dataP : [])) {
+    for (const ap of (dataP.alumno_paquetes || [])) {
       mapa.set(ap.alumno_id, ap);
     }
     setAlumnosPaqueteActivo(mapa);
@@ -634,7 +634,7 @@ export default function Dashboard() {
       setMensajeHorario(data.error || "No se pudo guardar el horario");
       return;
     }
-    setMensajeHorario("âœ… Horario guardado");
+    setMensajeHorario("✅ Horario guardado");
     // Actualizar el grupo en la lista local
     setGrupos((prev) =>
       prev.map((g) =>
@@ -691,7 +691,7 @@ export default function Dashboard() {
     setMaestro(m);
     localStorage.setItem("maestro", JSON.stringify(m));
     setColorMsgCobro("#22c55e");
-    setMensajeCobro("âœ… Guardado correctamente");
+    setMensajeCobro("✅ Guardado correctamente");
   };
 
   // --- Modal Cobrar ---
@@ -737,7 +737,7 @@ export default function Dashboard() {
   // Grupos que se ven iguales
   const claveGrupo = (g: any) =>
     [g.nombre, g.asignatura, g.etiqueta]
-      .map((t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase())
+      .map((t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase())
       .join("|");
   const conteoClaves = grupos.reduce((acc: Record<string, number>, g: any) => {
     const k = claveGrupo(g);
@@ -802,11 +802,11 @@ export default function Dashboard() {
             )}
             {maestro.plan === "premium" ? (
               <a href="/dashboard/diario" style={{ background: "linear-gradient(135deg, #667eea, #764ba2)", color: "white", border: "none", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "700", textDecoration: "none" }}>
-                📋 Bitácora y Diario del Maestro
+                📔 Bitácora y Diario del Maestro
               </a>
             ) : (
               <button onClick={() => setMostrarModalPago(true)} style={{ background: "linear-gradient(135deg, #667eea, #764ba2)", color: "white", border: "none", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "700", cursor: "pointer" }}>
-                📒 Bitácora y Diario del Maestro
+                🔒 Bitácora y Diario del Maestro
               </button>
             )}
             <a href="/dashboard/evaluaciones" style={{ background: "rgba(99,102,241,0.2)", color: "#818cf8", border: "1px solid rgba(99,102,241,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "700", textDecoration: "none" }}>
@@ -853,7 +853,7 @@ export default function Dashboard() {
               </p>
               <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#94a3b8" }}>
                 {tieneConfigCobro
-                  ? `${maestro.mp_link ? "Mercado Pago âœ“" : ""}${maestro.mp_link && maestro.clabe ? " · " : ""}${maestro.clabe ? "Transferencia âœ“" : ""} â€” Usa el botón 💳 Cobrar en cada paquete`
+                  ? `${maestro.mp_link ? "Mercado Pago ✓" : ""}${maestro.mp_link && maestro.clabe ? " · " : ""}${maestro.clabe ? "Transferencia ✓" : ""} — Usa el botón 💳 Cobrar en cada paquete`
                   : "Agrega tu link de Mercado Pago o CLABE para generar mensajes de cobro fácilmente"}
               </p>
             </div>
@@ -861,7 +861,7 @@ export default function Dashboard() {
               onClick={abrirConfigCobro}
               style={{ background: tieneConfigCobro ? "rgba(16,185,129,0.2)" : "linear-gradient(135deg, #10b981, #059669)", color: tieneConfigCobro ? "#34d399" : "white", border: tieneConfigCobro ? "1px solid rgba(16,185,129,0.4)" : "none", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "700", cursor: "pointer", whiteSpace: "nowrap" }}
             >
-              {tieneConfigCobro ? "âœï¸ Editar datos" : "âš™ï¸ Configurar cobro"}
+              {tieneConfigCobro ? "✏️ Editar datos" : "⚙️ Configurar cobro"}
             </button>
           </div>
         )}
@@ -879,7 +879,7 @@ export default function Dashboard() {
 
             {/* Selector tipo de grupo */}
             <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-              {([["escuela", "🏫 Grupo escolar", "Primaria, secundaria, etc."], ["academia", "🎜 Academia / estudio", "Yoga, danza, idiomas, etc."]] as const).map(([tipo, titulo, sub]) => (
+              {([["escuela", "🏫 Grupo escolar", "Primaria, secundaria, etc."], ["academia", "🎓 Academia / estudio", "Yoga, danza, idiomas, etc."]] as const).map(([tipo, titulo, sub]) => (
                 <button
                   key={tipo}
                   type="button"
@@ -982,7 +982,7 @@ export default function Dashboard() {
                   )}
                   {conteoClaves[claveGrupo(g)] > 1 && (
                     <p style={{ margin: "6px 0 0 0", color: "#fbbf24", fontSize: "12px", maxWidth: "320px", lineHeight: 1.4 }}>
-                      âš ï¸ Tienes otro grupo que se ve igual. Usa <strong>âœï¸ Editar</strong> para agregarle la escuela o turno.
+                      ⚠️ Tienes otro grupo que se ve igual. Usa <strong>✏️ Editar</strong> para agregarle la escuela o turno.
                     </p>
                   )}
                   <p style={{ margin: "4px 0 0 0", color: "#94a3b8", fontSize: "13px" }}>Creado el {new Date(g.created_at).toLocaleDateString("es-MX")}</p>
@@ -993,7 +993,7 @@ export default function Dashboard() {
                   <button
                     onClick={() => abrirEdicion(g)}
                     style={{ background: "rgba(245,158,11,0.15)", color: "#fbbf24", border: "1px solid rgba(245,158,11,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "600", cursor: "pointer" }}>
-                    âœï¸ Editar
+                    ✏️ Editar
                   </button>
                   <button
                     onClick={() => abrirGestionAlumnos(g)}
@@ -1041,7 +1041,7 @@ export default function Dashboard() {
           <p style={{ margin: "0 0 12px 0", color: "#94a3b8", fontSize: "13px" }}>Si tienes dudas o algún problema, contáctanos:</p>
           <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
             <a href="mailto:aidabereniceh@gmail.com" style={{ background: "rgba(99,102,241,0.2)", color: "#818cf8", border: "1px solid rgba(99,102,241,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "600", textDecoration: "none" }}>
-              âœ‰ï¸ Email
+              ✉️ Email
             </a>
             <a href="/api/contacto" target="_blank" rel="noopener noreferrer" style={{ background: "rgba(34,197,94,0.2)", color: "#4ade80", border: "1px solid rgba(34,197,94,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "600", textDecoration: "none" }}>
               💬 WhatsApp
@@ -1082,7 +1082,7 @@ export default function Dashboard() {
       {mostrarConfirmCancelar && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "380px", width: "100%", textAlign: "center" }}>
-            <div style={{ fontSize: "40px", marginBottom: "12px" }}>âš ï¸</div>
+            <div style={{ fontSize: "40px", marginBottom: "12px" }}>⚠️</div>
             <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>¿Cancelar suscripción automática?</h3>
             <p style={{ margin: "0 0 24px 0", color: "#94a3b8", fontSize: "14px", lineHeight: 1.5 }}>
               No se te cobrará de nuevo. Tu Premium sigue activo hasta que termine el periodo ya pagado.
@@ -1230,7 +1230,7 @@ export default function Dashboard() {
             </div>
             <div style={{ marginBottom: "18px" }}>
               <label style={{ fontSize: "12px", color: "#94a3b8", display: "block", marginBottom: "5px" }}>Notas</label>
-              <textarea value={editFicha.notas} onChange={(e) => setEditFicha((p) => ({ ...p, notas: e.target.value }))} placeholder="Alergias, observaciones, contacto adicionalâ€¦" rows={3} style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white", fontSize: "14px", resize: "vertical", boxSizing: "border-box" }} />
+              <textarea value={editFicha.notas} onChange={(e) => setEditFicha((p) => ({ ...p, notas: e.target.value }))} placeholder="Alergias, observaciones, contacto adicional…" rows={3} style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white", fontSize: "14px", resize: "vertical", boxSizing: "border-box" }} />
             </div>
             {mensajeFicha && (
               <div style={{ marginBottom: "12px", background: colorFicha, color: "white", padding: "10px", borderRadius: "8px", fontSize: "13px", fontWeight: "600" }}>
@@ -1250,7 +1250,7 @@ export default function Dashboard() {
       {alumnoABaja && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1100 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "380px", width: "100%", textAlign: "center" }}>
-            <div style={{ fontSize: "40px", marginBottom: "12px" }}>âš ï¸</div>
+            <div style={{ fontSize: "40px", marginBottom: "12px" }}>⚠️</div>
             <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>¿Dar de baja a {alumnoABaja.nombre}?</h3>
             <p style={{ margin: "0 0 24px 0", color: "#94a3b8", fontSize: "14px", lineHeight: 1.5 }}>
               Ya no aparecerá en la lista ni en nuevos códigos QR. Su historial de asistencia se conserva.
@@ -1287,7 +1287,7 @@ export default function Dashboard() {
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
               <button onClick={() => setGrupoDuplicado("")} style={{ padding: "12px", background: "linear-gradient(135deg, #667eea, #764ba2)", color: "white", border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: 700, cursor: "pointer" }}>
-                âœï¸ Agregar escuela o turno
+                ✏️ Agregar escuela o turno
               </button>
               <button onClick={() => { setGrupoDuplicado(""); crearGrupo(true); }} disabled={cargando} style={{ padding: "12px", background: "rgba(255,255,255,0.1)", color: "white", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "10px", fontSize: "14px", fontWeight: 600, cursor: "pointer" }}>
                 Crear de todos modos
@@ -1303,7 +1303,7 @@ export default function Dashboard() {
       {grupoAEliminar && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "420px", width: "100%", textAlign: "center" }}>
-            <div style={{ fontSize: "40px", marginBottom: "12px" }}>âš ï¸</div>
+            <div style={{ fontSize: "40px", marginBottom: "12px" }}>⚠️</div>
             <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>¿Eliminar grupo {grupoAEliminar.nombre}?</h3>
             <p style={{ margin: "0 0 12px 0", color: "#94a3b8", fontSize: "14px", lineHeight: 1.5 }}>
               Se borrará el grupo junto con <strong style={{ color: "#e2e8f0" }}>toda su información</strong>:
@@ -1320,7 +1320,7 @@ export default function Dashboard() {
             </p>
             {errorEliminar && (
               <div style={{ background: "#ef4444", color: "white", padding: "10px 12px", borderRadius: "10px", fontSize: "13px", fontWeight: 600, marginBottom: "14px", textAlign: "left" }}>
-                âŒ {errorEliminar}
+                ❌ {errorEliminar}
               </div>
             )}
             <div style={{ display: "flex", gap: "10px" }}>
@@ -1436,7 +1436,7 @@ export default function Dashboard() {
                         <p style={{ margin: 0, fontSize: "13px", fontWeight: "600", color: "#e2e8f0" }}>{a.nombre}</p>
                         {ap ? (
                           <p style={{ margin: "2px 0 0", fontSize: "11px", color: ap.clases_restantes <= 2 ? "#f87171" : "#34d399" }}>
-                            {ap.clases_restantes <= 2 ? "âš ï¸" : "🎫"} {ap.clases_restantes} clases restantes · {ap.paquetes?.nombre}
+                            {ap.clases_restantes <= 2 ? "⚠️" : "🎫"} {ap.clases_restantes} clases restantes · {ap.paquetes?.nombre}
                           </p>
                         ) : (
                           <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#64748b" }}>Sin paquete activo</p>
@@ -1516,7 +1516,7 @@ export default function Dashboard() {
             </div>
 
             {mensajeHorario && (
-              <div style={{ marginBottom: "12px", padding: "10px 12px", borderRadius: "8px", fontSize: "13px", fontWeight: "600", background: mensajeHorario.startsWith("âœ…") ? "rgba(34,197,94,0.15)" : "rgba(239,68,68,0.15)", color: mensajeHorario.startsWith("âœ…") ? "#4ade80" : "#f87171", border: `1px solid ${mensajeHorario.startsWith("âœ…") ? "rgba(34,197,94,0.3)" : "rgba(239,68,68,0.3)"}` }}>
+              <div style={{ marginBottom: "12px", padding: "10px 12px", borderRadius: "8px", fontSize: "13px", fontWeight: "600", background: mensajeHorario.startsWith("✅") ? "rgba(34,197,94,0.15)" : "rgba(239,68,68,0.15)", color: mensajeHorario.startsWith("✅") ? "#4ade80" : "#f87171", border: `1px solid ${mensajeHorario.startsWith("✅") ? "rgba(34,197,94,0.3)" : "rgba(239,68,68,0.3)"}` }}>
                 {mensajeHorario}
               </div>
             )}
@@ -1559,7 +1559,7 @@ export default function Dashboard() {
                 style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(245,158,11,0.3)", color: "white", fontSize: "13px", boxSizing: "border-box" }}
               />
               <p style={{ margin: "4px 0 14px", fontSize: "11px", color: "#64748b" }}>
-                En la app de Mercado Pago: Cobrar â†’ Mi link de cobro. Es el link que compartes tú, sin monto fijo.
+                En la app de Mercado Pago: Cobrar → Mi link de cobro. Es el link que compartes tú, sin monto fijo.
               </p>
             </div>
 
@@ -1645,12 +1645,12 @@ export default function Dashboard() {
 
             {!tieneConfigCobro ? (
               <div style={{ background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.3)", borderRadius: "12px", padding: "16px", textAlign: "center", marginBottom: "16px" }}>
-                <p style={{ margin: "0 0 10px", fontSize: "14px", color: "#fbbf24" }}>âš™ï¸ Configura primero tus datos de cobro</p>
+                <p style={{ margin: "0 0 10px", fontSize: "14px", color: "#fbbf24" }}>⚙️ Configura primero tus datos de cobro</p>
                 <button
                   onClick={() => { setModalCobro(null); abrirConfigCobro(); }}
                   style={{ background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "white", border: "none", padding: "10px 20px", borderRadius: "8px", fontSize: "13px", fontWeight: "700", cursor: "pointer" }}
                 >
-                  âš™ï¸ Configurar cobro
+                  ⚙️ Configurar cobro
                 </button>
               </div>
             ) : (
@@ -1667,7 +1667,7 @@ export default function Dashboard() {
                         onClick={() => copiar(maestro.mp_link, "mp")}
                         style={{ background: copiado === "mp" ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)", color: copiado === "mp" ? "#4ade80" : "white", border: "none", padding: "8px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}
                       >
-                        {copiado === "mp" ? "âœ“ Copiado" : "Copiar"}
+                        {copiado === "mp" ? "✓ Copiado" : "Copiar"}
                       </button>
                     </div>
                   </div>
@@ -1691,7 +1691,7 @@ export default function Dashboard() {
                         onClick={() => copiar(maestro.clabe, "clabe")}
                         style={{ background: copiado === "clabe" ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)", color: copiado === "clabe" ? "#4ade80" : "white", border: "none", padding: "8px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}
                       >
-                        {copiado === "clabe" ? "âœ“ Copiado" : "Copiar"}
+                        {copiado === "clabe" ? "✓ Copiado" : "Copiar"}
                       </button>
                     </div>
                   </div>
