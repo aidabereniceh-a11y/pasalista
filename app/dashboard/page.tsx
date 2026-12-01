@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect, useRef } from "react";
 import PersonalizarGafetes from "../../components/PersonalizarGafetes";
 
@@ -737,7 +737,7 @@ export default function Dashboard() {
   // Grupos que se ven iguales
   const claveGrupo = (g: any) =>
     [g.nombre, g.asignatura, g.etiqueta]
-      .map((t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase())
+      .map((t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase())
       .join("|");
   const conteoClaves = grupos.reduce((acc: Record<string, number>, g: any) => {
     const k = claveGrupo(g);
