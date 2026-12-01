@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "PasaLista - Pase de lista digital con QR para maestros",
@@ -160,6 +160,12 @@ export default function Home() {
           grid-template-columns: repeat(3, 1fr);
           gap: 20px;
         }
+        .academia-features-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 20px;
+          margin-top: 48px;
+        }
         .nav-links { display: flex; gap: 16px; align-items: center; }
         .hero-img { height: 460px; }
         .paso-img { height: 320px; }
@@ -198,6 +204,9 @@ export default function Home() {
             gap: 16px;
           }
           .opciones-grid {
+            grid-template-columns: 1fr;
+          }
+          .academia-features-grid {
             grid-template-columns: 1fr;
           }
           .nav-links a:first-child { display: none; }
@@ -479,6 +488,83 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ACADEMIAS */}
+      <section id="academias" style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)", padding: "80px 24px", color: "white" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: "48px" }}>
+            <div style={{ display: "inline-block", background: "rgba(251,191,36,0.15)", borderRadius: "20px", padding: "6px 16px", fontSize: "13px", fontWeight: "700", color: "#fbbf24", marginBottom: "16px", border: "1px solid rgba(251,191,36,0.3)" }}>
+              🏫 Para academias y clases particulares
+            </div>
+            <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: "800", marginBottom: "16px", lineHeight: 1.3 }}>
+              ¿Tienes una academia o das clases privadas?
+            </h2>
+            <p style={{ color: "#94a3b8", fontSize: "18px", lineHeight: 1.6, maxWidth: "700px", margin: "0 auto" }}>
+              PasaLista también funciona para academias de danza, zumba, yoga, música, idiomas, deportes y cualquier clase particular. Sube tus alumnos, pasa lista con QR y lleva el control de sus paquetes de clases.
+            </p>
+          </div>
+
+          <div className="grid-2" style={{ marginBottom: "56px", gap: "48px" }}>
+            <div>
+              <h3 style={{ fontSize: "22px", fontWeight: "700", marginBottom: "20px", color: "white" }}>
+                Todo lo que necesita tu academia
+              </h3>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                {[
+                  { icon: "👩‍🎓", text: "Sube tus alumnos fácilmente, uno por línea" },
+                  { icon: "📱", text: "Pasa lista escaneando el QR de cada alumno con tu celular" },
+                  { icon: "🎫", text: "Crea paquetes de clases y asígnalos a cada alumno" },
+                  { icon: "🔢", text: "El sistema descuenta automáticamente una clase por cada asistencia" },
+                  { icon: "🕐", text: "Configura los días y horarios de cada grupo" },
+                  { icon: "📊", text: "Exporta reportes de asistencia a Excel cuando quieras" },
+                ].map((item) => (
+                  <li key={item.text} style={{ padding: "12px 0", color: "#cbd5e1", fontSize: "15px", display: "flex", alignItems: "flex-start", gap: "12px", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+                    <span style={{ fontSize: "20px", flexShrink: 0 }}>{item.icon}</span>
+                    <span>{item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+              {[
+                { emoji: "💃", titulo: "Danza y zumba", desc: "Ballet, contemporáneo, urbano, zumba — lleva el control de cada grupo y sus paquetes de clases." },
+                { emoji: "🎵", titulo: "Clases de música", desc: "Guitarra, piano, canto — registra la asistencia y controla cuántas clases le quedan a cada alumno." },
+                { emoji: "🌍", titulo: "Academia de idiomas", desc: "Inglés, francés, italiano o cualquier idioma. Ideal para grupos pequeños o clases particulares." },
+                { emoji: "🧘", titulo: "Yoga, pilates y más", desc: "Fútbol, natación, yoga, artes marciales — funciona para cualquier actividad física o disciplina." },
+              ].map((item) => (
+                <div key={item.titulo} style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "14px", padding: "18px 20px", display: "flex", alignItems: "flex-start", gap: "14px" }}>
+                  <span style={{ fontSize: "28px", flexShrink: 0 }}>{item.emoji}</span>
+                  <div>
+                    <div style={{ fontWeight: "700", fontSize: "15px", marginBottom: "4px" }}>{item.titulo}</div>
+                    <div style={{ color: "#94a3b8", fontSize: "13px", lineHeight: 1.5 }}>{item.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="academia-features-grid">
+            {[
+              { icon: "🎫", title: "Paquetes de clases", desc: "Define cuántas clases incluye cada paquete y su precio. Asigna el paquete activo a cada alumno." },
+              { icon: "🔢", title: "Descuento automático", desc: "Cada vez que el alumno asiste, el sistema descuenta una clase de su paquete sin que tengas que hacer nada." },
+              { icon: "🕐", title: "Horario del grupo", desc: "Configura los días de la semana y la hora de cada grupo para tener todo organizado en un solo lugar." },
+            ].map((f) => (
+              <div key={f.title} style={{ background: "rgba(251,191,36,0.07)", border: "1px solid rgba(251,191,36,0.2)", borderRadius: "16px", padding: "28px" }}>
+                <div style={{ fontSize: "36px", marginBottom: "14px" }}>{f.icon}</div>
+                <h3 style={{ fontSize: "17px", fontWeight: "700", marginBottom: "8px", color: "#fbbf24" }}>{f.title}</h3>
+                <p style={{ color: "#94a3b8", fontSize: "14px", lineHeight: 1.6, margin: 0 }}>{f.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ textAlign: "center", marginTop: "48px" }}>
+            <a href="/registro" style={{ background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "white", padding: "16px 40px", borderRadius: "12px", textDecoration: "none", fontSize: "18px", fontWeight: "700", boxShadow: "0 4px 20px rgba(245,158,11,0.3)", display: "inline-block" }}>
+              Registra tu academia gratis
+            </a>
+            <p style={{ color: "#64748b", fontSize: "14px", marginTop: "12px" }}>Sin tarjeta de crédito · Empieza hoy mismo</p>
+          </div>
+        </div>
+      </section>
+
       {/* PRECIOS */}
       <section style={{ padding: "80px 24px", maxWidth: "700px", margin: "0 auto", textAlign: "center" }}>
         <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: "800", color: "#1e293b", marginBottom: "12px" }}>Precios simples</h2>
@@ -501,7 +587,7 @@ export default function Home() {
             <div style={{ fontSize: "48px", fontWeight: "800", color: "#667eea", margin: "0 0 4px 0" }}>$49</div>
             <p style={{ color: "#64748b", marginBottom: "24px" }}>al mes</p>
             <ul style={{ listStyle: "none", padding: 0, margin: "0 0 24px 0" }}>
-              {["Grupos ilimitados", "Alumnos ilimitados", "Códigos QR", "Asistencia en tiempo real", "Exportar a Excel", "Gafetes QR personalizables para alumnos", "Diario del Maestro con dictado por voz", "Bitácora de Incidencias con dictado por voz", "Exporta el Diario y la Bitácora a PDF y Word", "Soporte prioritario"].map((f) => (
+              {["Grupos ilimitados", "Alumnos ilimitados", "Códigos QR", "Asistencia en tiempo real", "Exportar a Excel", "Gafetes QR personalizables para alumnos", "Paquetes de clases para academias", "Diario del Maestro con dictado por voz", "Bitácora de Incidencias con dictado por voz", "Exporta el Diario y la Bitácora a PDF y Word", "Soporte prioritario"].map((f) => (
                 <li key={f} style={{ padding: "8px 0", color: "#475569", fontSize: "15px", borderBottom: "1px solid #f1f5f9" }}>✅ {f}</li>
               ))}
             </ul>
