@@ -713,25 +713,25 @@ export default function Dashboard() {
   const compartirWhatsApp = (paquete: any) => {
     const precio = paquete.precio ? `$${Number(paquete.precio).toLocaleString("es-MX")} MXN` : "";
     const partes: string[] = [];
-    partes.push(`💳 *Pago de paquete: ${paquete.nombre}*`);
+    partes.push(`\u{1F4B3} *Pago de paquete: ${paquete.nombre}*`);
     if (precio) partes.push(`Monto: *${precio}*`);
     partes.push("");
 
     if (maestro.mp_link) {
-      partes.push(`🟡 *Mercado Pago*`);
+      partes.push(`\u{1F7E1} *Mercado Pago*`);
       partes.push(maestro.mp_link);
       partes.push("");
     }
 
     if (maestro.clabe) {
-      partes.push(`🏦 *Transferencia bancaria*`);
+      partes.push(`\u{1F3E6} *Transferencia bancaria*`);
       if (maestro.banco) partes.push(`Banco: ${maestro.banco}`);
       if (maestro.titular) partes.push(`Titular: ${maestro.titular}`);
       partes.push(`CLABE: ${maestro.clabe}`);
     }
 
     const texto = partes.join("\n");
-    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank");
   };
 
   // Grupos que se ven iguales
