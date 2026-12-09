@@ -1,6 +1,6 @@
 export const runtime = "edge";
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
 // PUT /api/grupos/horario — guardar horario de un grupo
 export async function PUT(req: NextRequest) {
@@ -11,7 +11,7 @@ export async function PUT(req: NextRequest) {
   }
 
   // Verificar que el grupo pertenece al maestro
-  const { data: grupo, error: errGrupo } = await supabase
+  const { data: grupo, error: errGrupo } = await supabaseAdmin
     .from("grupos")
     .select("id")
     .eq("id", grupoId)
@@ -22,7 +22,7 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: "Grupo no encontrado o sin acceso" }, { status: 403 });
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from("grupos")
     .update({
       horario_dias: horario_dias || [],

@@ -520,7 +520,7 @@ export default function Dashboard() {
     setCargandoPaquetes(true);
     const res = await fetch(`/api/paquetes?grupoId=${grupoId}&maestroId=${maestro.id}`);
     const data = await res.json();
-    setPaquetesGrupo(data.paquetes || []);
+    setPaquetesGrupo(Array.isArray(data) ? data : []);
     setCargandoPaquetes(false);
   };
 
@@ -535,7 +535,7 @@ export default function Dashboard() {
     const resP = await fetch(`/api/alumno-paquetes?grupoId=${grupoId}`);
     const dataP = await resP.json();
     const mapa = new Map<number, any>();
-    for (const ap of (dataP.alumno_paquetes || [])) {
+    for (const ap of (Array.isArray(dataP) ? dataP : [])) {
       mapa.set(ap.alumno_id, ap);
     }
     setAlumnosPaqueteActivo(mapa);
