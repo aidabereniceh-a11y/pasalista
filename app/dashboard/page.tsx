@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import PersonalizarGafetes from "../../components/PersonalizarGafetes";
+import { nombreGrupo } from "../../lib/nombreGrupo";
 
 export default function Dashboard() {
   const [maestro, setMaestro] = useState<any>(null);
@@ -331,7 +332,7 @@ export default function Dashboard() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         grupoId: g.id,
-        grupoNombre: g.nombre,
+        grupoNombre: nombreGrupo(g),
         maestroId: maestro.id,
       }),
     });
@@ -733,9 +734,6 @@ export default function Dashboard() {
     const texto = partes.join("\n");
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank");
   };
-
-  // En academias se muestra la actividad en lugar del nombre interno (1A)
-  const nombreGrupo = (g: any) => (g?.tipo === "academia" && g?.asignatura ? g.asignatura : g?.nombre);
 
   // Grupos que se ven iguales
   const claveGrupo = (g: any) =>

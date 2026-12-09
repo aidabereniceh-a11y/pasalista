@@ -3,6 +3,7 @@ export const runtime = "edge";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import * as XLSX from "xlsx";
+import { nombreGrupo } from "../../../../lib/nombreGrupo";
 
 const ESTATUS_ABREV: Record<string, { letra: string; color: string }> = {
   Presente: { letra: "P", color: "#22c55e" },
@@ -111,7 +112,7 @@ export default function ReporteAsistencia() {
     const hoja = XLSX.utils.json_to_sheet(filas, { header: encabezado });
     const libro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(libro, hoja, "Reporte");
-    const nombreArchivo = `Reporte_${grupo?.nombre || "grupo"}_${periodo}_${fechaRef}.xlsx`;
+    const nombreArchivo = `Reporte_${nombreGrupo(grupo) || "grupo"}_${periodo}_${fechaRef}.xlsx`;
     XLSX.writeFile(libro, nombreArchivo);
   };
 
@@ -145,7 +146,7 @@ export default function ReporteAsistencia() {
 
       <div style={{ maxWidth: "1000px", margin: "0 auto" }}>
         <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
-          <h1 style={{ fontSize: "22px", fontWeight: 700, margin: 0 }}>Reporte de asistencia {grupo ? "· " + grupo.nombre : ""}</h1>
+          <h1 style={{ fontSize: "22px", fontWeight: 700, margin: 0 }}>Reporte de asistencia {grupo ? "· " + nombreGrupo(grupo) : ""}</h1>
           <a href={`/asistencia/${id}`} style={{ background: "#eef2ff", color: "#4f46e5", border: "1px solid #c7d2fe", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: 600, textDecoration: "none" }}>
             Volver
           </a>

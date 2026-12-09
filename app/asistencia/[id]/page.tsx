@@ -3,6 +3,7 @@ export const runtime = "edge";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import * as XLSX from "xlsx";
+import { nombreGrupo } from "../../../lib/nombreGrupo";
 
 const ESTATUS = [
   { valor: "Presente", label: "Presente", color: "#22c55e" },
@@ -240,12 +241,12 @@ export default function AsistenciaPage() {
       Fecha: new Date(a.fecha).toLocaleString("es-MX"),
       Alumno: getNombre(a.alumno_id),
       Accion: a.accion,
-      Grupo: grupo?.nombre || "",
+      Grupo: nombreGrupo(grupo) || "",
     }));
     const hoja = XLSX.utils.json_to_sheet(filas);
     const libro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(libro, hoja, "Asistencia");
-    XLSX.writeFile(libro, "Asistencia_" + grupo?.nombre + "_" + fecha + ".xlsx");
+    XLSX.writeFile(libro, "Asistencia_" + nombreGrupo(grupo) + "_" + fecha + ".xlsx");
   };
 
   const timeStr = hora.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -281,7 +282,7 @@ export default function AsistenciaPage() {
           <div>
             <h1 style={{ fontSize: "24px", fontWeight: "700", margin: 0 }}>{esHoy ? "Asistencia en vivo" : "Editar asistencia"}</h1>
             <p style={{ color: "#94a3b8", fontSize: "13px", margin: "4px 0 0 0" }}>
-              Grupo {grupo.nombre} · {textoDia(fecha)}{esHoy ? ` · ${timeStr}` : ""}
+              Grupo {nombreGrupo(grupo)} · {textoDia(fecha)}{esHoy ? ` · ${timeStr}` : ""}
             </p>
           </div>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>

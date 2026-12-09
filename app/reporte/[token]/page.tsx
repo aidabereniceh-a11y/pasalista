@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { nombreGrupo } from "../../../lib/nombreGrupo";
 
 interface Alumno {
   id: number;
   nombre: string;
-  grupo?: { nombre: string; grado: string; grupo: string; asignatura?: string; etiqueta?: string; turno?: string };
+  grupo?: { nombre: string; grado: string; grupo: string; asignatura?: string; etiqueta?: string; turno?: string; tipo?: string };
 }
 
 interface ConductaData {
@@ -108,10 +109,10 @@ export default function ReportePage() {
               )}
               {alumno.grupo.nombre && (
                 <span style={{ background: "#0f172a", color: "#a5b4fc", padding: "4px 12px", borderRadius: 20, fontSize: 13, fontWeight: 600 }}>
-                  👥 {alumno.grupo.nombre}
+                  👥 {nombreGrupo(alumno.grupo)}
                 </span>
               )}
-              {alumno.grupo.asignatura && (
+              {alumno.grupo.asignatura && alumno.grupo.tipo !== "academia" && (
                 <span style={{ background: "#0f172a", color: "#fbbf24", padding: "4px 12px", borderRadius: 20, fontSize: 13, fontWeight: 600 }}>
                   📚 {alumno.grupo.asignatura}
                 </span>

@@ -2,6 +2,7 @@
 export const runtime = "edge";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
+import { nombreGrupo } from "../../../lib/nombreGrupo";
 
 function escapeHtml(texto: string) {
   return texto
@@ -46,13 +47,14 @@ export default function QRPage() {
   const descargarPDF = async () => {
     setGenerandoPDF(true);
     try {
-      const asignaturaPDF = grupo?.asignatura ? escapeHtml(String(grupo.asignatura)) : "";
+      const asignaturaPDF = grupo?.asignatura && grupo?.tipo !== "academia" ? escapeHtml(String(grupo.asignatura)) : "";
+      const nombrePDF = escapeHtml(String(nombreGrupo(grupo) || ""));
       const html = `
         <!DOCTYPE html>
         <html>
         <head>
           <meta charset="UTF-8">
-          <title>Codigos QR - Grupo ${grupo?.nombre || ""}</title>
+          <title>Codigos QR - Grupo ${nombrePDF}</title>
           <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
             body { font-family: Arial, sans-serif; background: white; padding: 10mm; }
@@ -93,7 +95,7 @@ export default function QRPage() {
           </style>
         </head>
         <body>
-          <h1>Codigos QR - Grupo ${grupo?.nombre || ""}${asignaturaPDF ? " - " + asignaturaPDF : ""}</h1>
+          <h1>Codigos QR - Grupo ${nombrePDF}${asignaturaPDF ? " - " + asignaturaPDF : ""}</h1>
           <div class="grid">
             ${alumnos.map(alumno => {
               const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
@@ -102,7 +104,7 @@ export default function QRPage() {
                 <div class="tarjeta">
                   <div class="nombre">${alumno.nombre}</div>
                   <img class="qr" src="${qrUrl}" alt="${alumno.nombre}" />
-                  <div class="grupo">Grupo ${grupo?.nombre || ""}</div>
+                  <div class="grupo">Grupo ${nombrePDF}</div>
                   ${asignaturaPDF ? `<div class="asignatura">${asignaturaPDF}</div>` : ""}
                 </div>
               `;
@@ -155,7 +157,7 @@ export default function QRPage() {
           <div>
             <h1 style={{ fontSize: "24px", fontWeight: "700", margin: 0 }}>Codigos QR</h1>
             <p style={{ color: "#94a3b8", fontSize: "14px", margin: "4px 0 0 0" }}>
-              Grupo {grupo.nombre}{grupo.asignatura ? ` · ${grupo.asignatura}` : ""}
+              Grupo {nombreGrupo(grupo)}{grupo.asignatura && grupo.tipo !== "academia" ? ` · ${grupo.asignatura}` : ""}
             </p>
           </div>
           <div style={{ display: "flex", gap: "12px" }}>
@@ -187,8 +189,8 @@ export default function QRPage() {
                 alt={alumno.nombre}
                 style={{ width: "150px", height: "150px" }}
               />
-              <p style={{ color: "#64748b", fontSize: "10px", marginTop: "8px", marginBottom: 0 }}>Grupo {grupo.nombre}</p>
-              {grupo.asignatura && (
+              <p style={{ color: "#64748b", fontSize: "10px", marginTop: "8px", marginBottom: 0 }}>Grupo {nombreGrupo(grupo)}</p>
+              {grupo.asignatura && grupo.tipo !== "academia" && (
                 <p style={{ color: "#4f46e5", fontSize: "11px", fontWeight: "700", marginTop: "2px", marginBottom: 0 }}>{grupo.asignatura}</p>
               )}
             </div>

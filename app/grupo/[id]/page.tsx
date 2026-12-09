@@ -2,6 +2,7 @@
 export const runtime = "edge";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
+import { nombreGrupo } from "../../../lib/nombreGrupo";
 
 const COMENTARIOS_POSITIVOS = [
   "Participa con entusiasmo",
@@ -177,7 +178,7 @@ export default function GrupoPage() {
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
           <div>
-            <h1 style={{ fontSize: "24px", fontWeight: "700", margin: 0 }}>Grupo {grupo.nombre}</h1>
+            <h1 style={{ fontSize: "24px", fontWeight: "700", margin: 0 }}>Grupo {nombreGrupo(grupo)}</h1>
             <p style={{ color: "#94a3b8", fontSize: "14px", margin: "4px 0 0 0" }}>{alumnos.length} alumnos activos</p>
           </div>
           <a href="/dashboard" style={{ background: "rgba(99,102,241,0.2)", color: "#818cf8", border: "1px solid rgba(99,102,241,0.3)", padding: "8px 16px", borderRadius: "10px", fontSize: "13px", fontWeight: "600", textDecoration: "none" }}>Volver</a>

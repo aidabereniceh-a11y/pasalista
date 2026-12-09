@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
   // Datos del grupo por separado
   const { data: grupo } = alumno?.grupo_id ? await supabaseAdmin
     .from("grupos")
-    .select("id, nombre, grado, grupo, asignatura, etiqueta, turno")
+    .select("id, nombre, grado, grupo, asignatura, etiqueta, turno, tipo")
     .eq("id", alumno.grupo_id)
     .maybeSingle() : { data: null };
 
@@ -86,6 +86,7 @@ export async function GET(req: NextRequest) {
         asignatura: grupo.asignatura,
         etiqueta: grupo.etiqueta,
         turno: grupo.turno,
+        tipo: grupo.tipo,
       } : null,
     },
     conductas: conductaRows || [],
