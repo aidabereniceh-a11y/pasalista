@@ -64,6 +64,12 @@ export default function AcademiaDashboard() {
   const [colorPago, setColorPago] = useState("");
   const [pagoAEliminar, setPagoAEliminar] = useState<any>(null);
 
+  // Monto de inscripción por defecto de la actividad
+  const [montoInscripcionDefault, setMontoInscripcionDefault] = useState("");
+  const [guardandoInscripcion, setGuardandoInscripcion] = useState(false);
+  const [mensajeInscripcion, setMensajeInscripcion] = useState("");
+  const [colorInscripcion, setColorInscripcion] = useState("");
+
   const [actividadAEliminar, setActividadAEliminar] = useState<any>(null);
   const [eliminando, setEliminando] = useState(false);
 
@@ -143,6 +149,8 @@ export default function AcademiaDashboard() {
   const abrirGestion = (a: any) => {
     setActividadGestionando(a);
     setNuevosAlumnos(""); setMensajeGestion("");
+    setMontoInscripcionDefault(a.monto_inscripcion != null ? String(a.monto_inscripcion) : "");
+    setMensajeInscripcion(""); setColorInscripcion("");
     cargarAlumnos(a.id);
   };
 
@@ -334,7 +342,94 @@ export default function AcademiaDashboard() {
     return { bg: "rgba(239,68,68,0.15)", color: "#f87171", border: "rgba(239,68,68,0.3)" };
   };
 
+  // ── INSCRIPCIÓN ──
+
+  const fechaLocalISO = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  // Vencimiento por defecto: 12 meses desde hoy
+  const fechaEnUnAnio = () => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() + 1);
+    return fechaLocalISO(d);
+  };
+
+  const elegirTipoPago = (t: string) => {
+    if (t === "inscripcion") {
+      const act = actividades.find((x) => Number(x.id) === Number(fichaAlumno?.grupo_id));
+      setNuevoPago((p) => ({
+        ...p,
+        tipo: t,
+        concepto: "Inscripción",
+        monto: act?.monto_inscripcion != null ? String(act.monto_inscripcion) : "",
+        fecha_vencimiento: fechaEnUnAnio(),
+      }));
+    } else {
+      // Al salir de inscripción se limpian los valores precargados
+      setNuevoPago((p) => p.tipo === "inscripcion"
+        ? { ...p, tipo: t, concepto: "", monto: "", fecha_vencimiento: "" }
+        : { ...p, tipo: t });
+    }
+  };
+
+  const guardarMontoInscripcion = async () => {
+    if (!actividadGestionando || guardandoInscripcion) return;
+    const valor = montoInscripcionDefault.trim();
+    if (valor && (isNaN(parseFloat(valor)) || parseFloat(valor) < 0)) {
+      setColorInscripcion("#ef4444"); setMensajeInscripcion("Monto inválido"); return;
+    }
+    setGuardandoInscripcion(true); setMensajeInscripcion("");
+    const res = await fetch("/api/grupos/inscripcion", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        grupoId: actividadGestionando.id,
+        maestroId: maestro.id,
+        monto_inscripcion: valor ? parseFloat(valor) : null,
+      }),
+    });
+    const data = await res.json();
+    setGuardandoInscripcion(false);
+    if (!res.ok) { setColorInscripcion("#ef4444"); setMensajeInscripcion(data.error || "No se pudo guardar"); return; }
+    const monto = data.grupo?.monto_inscripcion ?? null;
+    setActividades((prev) => prev.map((x) => x.id === actividadGestionando.id ? { ...x, monto_inscripcion: monto } : x));
+    setActividadGestionando((prev: any) => ({ ...prev, monto_inscripcion: monto }));
+    setColorInscripcion("#22c55e"); setMensajeInscripcion("Guardado ✓");
+  };
+
+  // Mismo mensaje que el modal "Cobrar" del dashboard, con el concepto del pago
+  const cobrarPorWhatsApp = (pago: any) => {
+    const precio = pago.monto ? `$${Number(pago.monto).toLocaleString("es-MX")} MXN` : "";
+    const partes: string[] = [];
+    partes.push(`\u{1F4B3} *Pago de ${pago.concepto}*`);
+    if (precio) partes.push(`Monto: *${precio}*`);
+    partes.push("");
+
+    if (maestro.mp_link) {
+      partes.push(`\u{1F7E1} *Mercado Pago*`);
+      partes.push(maestro.mp_link);
+      partes.push("");
+    }
+
+    if (maestro.clabe) {
+      partes.push(`\u{1F3E6} *Transferencia bancaria*`);
+      if (maestro.banco) partes.push(`Banco: ${maestro.banco}`);
+      if (maestro.titular) partes.push(`Titular: ${maestro.titular}`);
+      partes.push(`CLABE: ${maestro.clabe}`);
+    }
+
+    const texto = partes.join("\n");
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank");
+  };
+
   if (!maestro) return null;
+
+  // Última inscripción pagada del alumno abierto en la ficha
+  const ultimaInscripcion = pagos
+    .filter((p) => p.tipo === "inscripcion" && p.estado === "pagado")
+    .sort((a, b) => String(b.fecha_pago || "").localeCompare(String(a.fecha_pago || "")))[0] || null;
+  const inscripcionVigente = !!ultimaInscripcion &&
+    (!ultimaInscripcion.fecha_vencimiento || ultimaInscripcion.fecha_vencimiento >= fechaLocalISO(new Date()));
 
   return (
     <main style={{ minHeight: "100vh", background: "linear-gradient(135deg, #0a0f1e 0%, #0f2027 100%)", fontFamily: "Arial, sans-serif", padding: "24px", color: "white" }}>
@@ -605,6 +700,19 @@ export default function AcademiaDashboard() {
             {actividadGestionando.etiqueta && <p style={{ margin: "0 0 4px", color: "#38bdf8", fontSize: "12px" }}>🕐 {actividadGestionando.etiqueta}</p>}
             <p style={{ margin: "0 0 12px", color: "#64748b", fontSize: "11px" }}>Toca el nombre para ver la ficha y control de pagos.</p>
 
+            {actividadGestionando.tipo === "academia" && (
+              <div style={{ marginBottom: "12px" }}>
+                <label style={{ fontSize: "12px", color: "#94a3b8", display: "block", marginBottom: "5px" }}>Inscripción por defecto ($) — solo afecta inscripciones nuevas</label>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <input type="number" value={montoInscripcionDefault} onChange={(e) => { setMontoInscripcionDefault(e.target.value); setMensajeInscripcion(""); }} placeholder="0.00" min="0" step="0.01" style={{ flex: 1, padding: "9px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white", fontSize: "14px", boxSizing: "border-box" }} />
+                  <button onClick={guardarMontoInscripcion} disabled={guardandoInscripcion} style={{ padding: "9px 14px", background: guardandoInscripcion ? "#475569" : "rgba(14,165,233,0.2)", color: "#38bdf8", border: "1px solid rgba(14,165,233,0.3)", borderRadius: "8px", fontSize: "13px", fontWeight: "700", cursor: guardandoInscripcion ? "not-allowed" : "pointer", whiteSpace: "nowrap" }}>
+                    {guardandoInscripcion ? "Guardando..." : "Guardar"}
+                  </button>
+                </div>
+                {mensajeInscripcion && <p style={{ margin: "6px 0 0", color: colorInscripcion, fontSize: "12px", fontWeight: "600" }}>{mensajeInscripcion}</p>}
+              </div>
+            )}
+
             <div style={{ overflowY: "auto", marginBottom: "16px", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "10px", flex: 1 }}>
               {cargandoAlumnos ? (
                 <div style={{ padding: "20px", textAlign: "center", color: "#64748b", fontSize: "13px" }}>Cargando...</div>
@@ -719,6 +827,17 @@ export default function AcademiaDashboard() {
             {fichaTab === "pagos" && (
               <div style={{ overflowY: "auto", flex: 1, display: "flex", flexDirection: "column" }}>
 
+                {/* Estado de la inscripción */}
+                {!cargandoPagos && (
+                  <div style={{ marginBottom: "12px", padding: "10px 12px", borderRadius: "10px", fontSize: "13px", fontWeight: "600", background: inscripcionVigente ? "rgba(34,197,94,0.12)" : "rgba(239,68,68,0.12)", color: inscripcionVigente ? "#4ade80" : "#f87171", border: `1px solid ${inscripcionVigente ? "rgba(34,197,94,0.3)" : "rgba(239,68,68,0.3)"}` }}>
+                    {!ultimaInscripcion
+                      ? "Sin inscripción pagada"
+                      : inscripcionVigente
+                        ? (ultimaInscripcion.fecha_vencimiento ? `Inscripción vigente hasta ${formatFecha(ultimaInscripcion.fecha_vencimiento)}` : "Inscripción vigente")
+                        : "Inscripción vencida"}
+                  </div>
+                )}
+
                 {/* Botón registrar pago */}
                 {!mostrarFormPago && (
                   <button onClick={() => setMostrarFormPago(true)} style={{ width: "100%", padding: "12px", background: "linear-gradient(135deg, #22c55e, #16a34a)", color: "white", border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: "700", cursor: "pointer", marginBottom: "16px" }}>
@@ -738,9 +857,9 @@ export default function AcademiaDashboard() {
                     <div style={{ marginBottom: "12px" }}>
                       <label style={{ fontSize: "12px", color: "#94a3b8", display: "block", marginBottom: "6px" }}>Tipo</label>
                       <div style={{ display: "flex", gap: "8px" }}>
-                        {["mensualidad", "paquete"].map((t) => (
-                          <button key={t} onClick={() => setNuevoPago((p) => ({ ...p, tipo: t }))} style={{ flex: 1, padding: "8px", borderRadius: "8px", border: nuevoPago.tipo === t ? "1px solid #4ade80" : "1px solid rgba(255,255,255,0.15)", background: nuevoPago.tipo === t ? "rgba(34,197,94,0.2)" : "rgba(255,255,255,0.05)", color: nuevoPago.tipo === t ? "#4ade80" : "#64748b", fontSize: "13px", fontWeight: "600", cursor: "pointer", textTransform: "capitalize" }}>
-                            {t === "mensualidad" ? "📅 Mensualidad" : "🎟️ Paquete"}
+                        {["mensualidad", "paquete", "inscripcion"].map((t) => (
+                          <button key={t} onClick={() => elegirTipoPago(t)} style={{ flex: 1, padding: "8px", borderRadius: "8px", border: nuevoPago.tipo === t ? "1px solid #4ade80" : "1px solid rgba(255,255,255,0.15)", background: nuevoPago.tipo === t ? "rgba(34,197,94,0.2)" : "rgba(255,255,255,0.05)", color: nuevoPago.tipo === t ? "#4ade80" : "#64748b", fontSize: "13px", fontWeight: "600", cursor: "pointer", textTransform: "capitalize" }}>
+                            {t === "mensualidad" ? "📅 Mensualidad" : t === "paquete" ? "🎟️ Paquete" : "📝 Inscripción"}
                           </button>
                         ))}
                       </div>
@@ -815,12 +934,19 @@ export default function AcademiaDashboard() {
                                 <span style={{ fontSize: "15px", fontWeight: "700", color: "#4ade80" }}>{formatMonto(p.monto)}</span>
                                 <span style={{ fontSize: "12px", color: "#64748b" }}>📅 {formatFecha(p.fecha_pago)}</span>
                                 {p.fecha_vencimiento && <span style={{ fontSize: "12px", color: "#94a3b8" }}>Vence: {formatFecha(p.fecha_vencimiento)}</span>}
-                                <span style={{ fontSize: "11px", color: "#475569", background: "rgba(255,255,255,0.05)", padding: "1px 7px", borderRadius: "8px" }}>{p.tipo}</span>
+                                <span style={{ fontSize: "11px", color: "#475569", background: "rgba(255,255,255,0.05)", padding: "1px 7px", borderRadius: "8px" }}>{p.tipo === "inscripcion" ? "inscripción" : p.tipo}</span>
                               </div>
                             </div>
-                            <button onClick={() => setPagoAEliminar(p)} style={{ background: "rgba(239,68,68,0.12)", color: "#f87171", border: "1px solid rgba(239,68,68,0.2)", padding: "5px 10px", borderRadius: "8px", fontSize: "11px", cursor: "pointer", flexShrink: 0 }}>
-                              Borrar
-                            </button>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "6px", flexShrink: 0 }}>
+                              {p.tipo === "inscripcion" && p.estado !== "pagado" && (
+                                <button onClick={() => cobrarPorWhatsApp(p)} style={{ background: "rgba(34,197,94,0.15)", color: "#4ade80", border: "1px solid rgba(34,197,94,0.3)", padding: "5px 10px", borderRadius: "8px", fontSize: "11px", fontWeight: "600", cursor: "pointer" }}>
+                                  💬 Cobrar
+                                </button>
+                              )}
+                              <button onClick={() => setPagoAEliminar(p)} style={{ background: "rgba(239,68,68,0.12)", color: "#f87171", border: "1px solid rgba(239,68,68,0.2)", padding: "5px 10px", borderRadius: "8px", fontSize: "11px", cursor: "pointer", flexShrink: 0 }}>
+                                Borrar
+                              </button>
+                            </div>
                           </div>
                         </div>
                       );

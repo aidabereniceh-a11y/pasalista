@@ -57,9 +57,23 @@ export async function POST(request: Request) {
     return Response.json({ error: "Monto inválido" }, { status: 400 });
   }
 
+  const tipoPago = body.tipo === "paquete" || body.tipo === "inscripcion" ? body.tipo : "mensualidad";
+
   const autorizado = await verificarMaestro(Number(grupoId), maestroId);
   if (!autorizado) {
     return Response.json({ error: "No autorizado" }, { status: 403 });
+  }
+
+  // La inscripción solo aplica a grupos de academia
+  if (tipoPago === "inscripcion") {
+    const { data: grupo } = await supabaseAdmin
+      .from("grupos")
+      .select("tipo")
+      .eq("id", Number(grupoId))
+      .single();
+    if (!grupo || grupo.tipo !== "academia") {
+      return Response.json({ error: "La inscripción solo aplica a academias" }, { status: 400 });
+    }
   }
 
   const { data, error } = await supabaseAdmin
@@ -67,6 +81,7 @@ export async function POST(request: Request) {
     .insert({
       alumno_id: Number(alumnoId),
       grupo_id: Number(grupoId),
+      tipo: tipoPago,
       concepto: concepto.trim(),
       monto: montoNum,
       fecha_pago,

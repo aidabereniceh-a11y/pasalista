@@ -64,7 +64,8 @@ export async function GET(request: Request) {
 
     const alumnosConPago = alumnosGrupo.map((alumno: any) => {
       const pagosAlumno = (pagos || []).filter((p: any) => p.alumno_id === alumno.id);
-      const ultimoPago = pagosAlumno[0] || null; // ya vienen ordenados por fecha desc
+      // La inscripcion no cuenta como ultimo pago (mensualidad/paquete)
+      const ultimoPago = pagosAlumno.find((p: any) => p.tipo !== "inscripcion") || null; // ya vienen ordenados por fecha desc
 
       return {
         id: alumno.id,
