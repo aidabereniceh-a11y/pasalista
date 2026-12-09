@@ -160,7 +160,7 @@ export default function Dashboard() {
           const lista = await cargarGrupos(maestro.id);
           const g = lista.find((x: any) => String(x.id) === String(grupoId));
           if (g?.gafetes_pagado) {
-            setAvisoGafetes({ fondo: "rgba(34,197,94,0.15)", borde: "rgba(34,197,94,0.4)", texto: `🎉 ¡Listo! Los gafetes de ${g.nombre} ya están desbloqueados. Da clic en "🪪 Descargar gafetes".` });
+            setAvisoGafetes({ fondo: "rgba(34,197,94,0.15)", borde: "rgba(34,197,94,0.4)", texto: `🎉 ¡Listo! Los gafetes de ${nombreGrupo(g)} ya están desbloqueados. Da clic en "🪪 Descargar gafetes".` });
             return;
           }
         } catch {
@@ -293,7 +293,7 @@ export default function Dashboard() {
       }
 
       setGrupoAEliminar(null);
-      setAvisoGafetes({ fondo: "rgba(34,197,94,0.15)", borde: "rgba(34,197,94,0.4)", texto: `🗑️ El grupo ${grupoBorrado.nombre} y toda su información se eliminaron correctamente.` });
+      setAvisoGafetes({ fondo: "rgba(34,197,94,0.15)", borde: "rgba(34,197,94,0.4)", texto: `🗑️ El grupo ${nombreGrupo(grupoBorrado)} y toda su información se eliminaron correctamente.` });
     } catch (err: any) {
       setErrorEliminar(err?.message || "No se pudo eliminar el grupo. Intenta de nuevo.");
     } finally {
@@ -734,6 +734,9 @@ export default function Dashboard() {
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank");
   };
 
+  // En academias se muestra la actividad en lugar del nombre interno (1A)
+  const nombreGrupo = (g: any) => (g?.tipo === "academia" && g?.asignatura ? g.asignatura : g?.nombre);
+
   // Grupos que se ven iguales
   const claveGrupo = (g: any) =>
     [g.nombre, g.asignatura, g.etiqueta]
@@ -967,8 +970,8 @@ export default function Dashboard() {
             {grupos.map((g) => (
               <div key={g.id} style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "20px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>{g.nombre}</h3>
-                  {g.asignatura && (<p style={{ margin: "4px 0 0 0", color: "#a5b4fc", fontSize: "13px", fontWeight: "600" }}>{g.asignatura}</p>)}
+                  <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>{nombreGrupo(g)}</h3>
+                  {g.asignatura && g.tipo !== "academia" && (<p style={{ margin: "4px 0 0 0", color: "#a5b4fc", fontSize: "13px", fontWeight: "600" }}>{g.asignatura}</p>)}
                   {g.etiqueta && (
                     <span style={{ display: "inline-block", marginTop: "6px", background: "rgba(56,189,248,0.15)", color: "#7dd3fc", border: "1px solid rgba(56,189,248,0.3)", padding: "2px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: 700 }}>
                       🏫 {g.etiqueta}
@@ -1104,7 +1107,7 @@ export default function Dashboard() {
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "420px", width: "100%" }}>
             <h3 style={{ margin: "0 0 4px 0", fontSize: "18px", fontWeight: "700" }}>Editar grupo</h3>
-            <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: "13px" }}>Grupo {grupoEditando.nombre}</p>
+            <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: "13px" }}>Grupo {nombreGrupo(grupoEditando)}</p>
 
             {grupoEditando.tipo === "academia" ? (
               <>
@@ -1159,7 +1162,7 @@ export default function Dashboard() {
               <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>Gestionar alumnos</h3>
               <button onClick={() => setGrupoGestionando(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "20px", cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
-            <p style={{ margin: "0 0 4px 0", color: "#94a3b8", fontSize: "13px" }}>Grupo {grupoGestionando.nombre}</p>
+            <p style={{ margin: "0 0 4px 0", color: "#94a3b8", fontSize: "13px" }}>Grupo {nombreGrupo(grupoGestionando)}</p>
             <p style={{ margin: "0 0 12px 0", color: "#64748b", fontSize: "11px" }}>Toca el nombre de un alumno para ver o editar su ficha.</p>
 
             <div style={{ overflowY: "auto", marginBottom: "16px", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "10px" }}>
@@ -1304,7 +1307,7 @@ export default function Dashboard() {
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000 }}>
           <div style={{ background: "#1e1b4b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", maxWidth: "420px", width: "100%", textAlign: "center" }}>
             <div style={{ fontSize: "40px", marginBottom: "12px" }}>⚠️</div>
-            <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>¿Eliminar grupo {grupoAEliminar.nombre}?</h3>
+            <h3 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "700" }}>¿Eliminar grupo {nombreGrupo(grupoAEliminar)}?</h3>
             <p style={{ margin: "0 0 12px 0", color: "#94a3b8", fontSize: "14px", lineHeight: 1.5 }}>
               Se borrará el grupo junto con <strong style={{ color: "#e2e8f0" }}>toda su información</strong>:
             </p>
@@ -1343,7 +1346,7 @@ export default function Dashboard() {
               <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>🎫 Paquetes de clases</h3>
               <button onClick={() => setGrupoPaquetes(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
-            <p style={{ margin: "0 0 16px 0", color: "#94a3b8", fontSize: "13px" }}>{grupoPaquetes.nombre}</p>
+            <p style={{ margin: "0 0 16px 0", color: "#94a3b8", fontSize: "13px" }}>{nombreGrupo(grupoPaquetes)}</p>
 
             {/* --- Crear paquete --- */}
             <div style={{ background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.25)", borderRadius: "12px", padding: "16px", marginBottom: "16px" }}>
@@ -1475,7 +1478,7 @@ export default function Dashboard() {
               <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "700" }}>🕐 Horario del grupo</h3>
               <button onClick={() => setGrupoHorario(null)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "22px", cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
-            <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: "13px" }}>{grupoHorario.nombre}</p>
+            <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: "13px" }}>{nombreGrupo(grupoHorario)}</p>
 
             <div style={{ marginBottom: "18px" }}>
               <label style={{ fontSize: "13px", color: "#94a3b8", display: "block", marginBottom: "10px" }}>Días de clase</label>
