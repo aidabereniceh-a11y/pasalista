@@ -527,19 +527,19 @@ export default function Home() {
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               {[
                 {
-                  img: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=400&h=240&fit=crop",
+                  img: "/landing/danza.jpg",
                   alt: "Clase de danza y zumba",
                   titulo: "Danza y zumba",
                   desc: "Ballet, contemporáneo, urbano, zumba — lleva el control de cada grupo y sus paquetes de clases.",
                 },
                 {
-                  img: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=400&h=240&fit=crop",
+                  img: "/landing/musica.jpg",
                   alt: "Clases de música y guitarra",
                   titulo: "Clases de música",
                   desc: "Guitarra, piano, canto — registra la asistencia y controla cuántas clases le quedan a cada alumno.",
                 },
                 {
-                  img: "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=400&h=240&fit=crop",
+                  img: "/landing/idiomas.jpg",
                   alt: "Academia de idiomas",
                   titulo: "Academia de idiomas",
                   desc: "Inglés, francés, italiano o cualquier idioma. Ideal para grupos pequeños o clases particulares.",
